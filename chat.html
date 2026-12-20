@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Twitch chat · Liquid Glass</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="stream-overlay-data/config.js"></script>
+<style>
+  /* Настройки берутся из «stream-overlay-data/config.js» (вкладка «Чат» в «Настройках»).
+     Адресные параметры (?channel=, ?mod=#hex и т.д.) главнее — их использует превью в «Настройках». */
+  :root {
+    --scale: 1;
+    --radius: 22px;
+    --w: 20em;
+    --lines: 4;
+    --tint: .62;      /* затемнение тела стекла */
+    --blur: 22px;     /* сила размытия (только в браузере, см. заметку про OBS) */
+    /* цвета в виде «r,g,b»; перекрашиваются из config.js */
+    --bubble-rgb: 10,12,22;
+    --mod-rgb: 60,230,100;   --mod-hi: 185,255,200;   --mod-tail: 150,255,175;
+    --vip-rgb: 255,80,190;   --vip-hi: 255,200,235;   --vip-tail: 255,170,225;
+    --sub-rgb: 165,115,255;  --sub-glow-rgb: 145,70,255;
+    --hl-rgb: 255,170,40;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #fff;
+  }
+  body.preview {
+    background:
+      radial-gradient(60% 50% at 20% 20%, #ff7a59 0%, transparent 60%),
+      radial-gradient(50% 60% at 85% 30%, #3a7bff 0%, transparent 60%),
+      radial-gradient(60% 60% at 50% 95%, #8a3cff 0%, transparent 60%),
+      #14121f;
+  }
+
+  #chat {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 20px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: calc(18px * var(--scale));
+  }
+
+  /* ───── Строка: аватар + (ник, облако) ───── */
+  .row {
+    display: flex;
+    align-items: flex-end;
+    gap: .8em;
+    max-width: 100%;
+    transform-origin: 0% 100%;
+    animation: pop .42s cubic-bezier(.2, 1.3, .4, 1) both;
+  }
+  .row.follow { margin-top: -8px; }            /* подряд от одного автора — теснее */
+  .row.follow .name { display: none; }
+  .row.grouped .avatar { visibility: hidden; } /* аватар и хвостик только у последнего в серии */
+  .row.grouped .bubble { border-bottom-left-radius: var(--radius); }
+  .row.leaving { animation: out .5s ease forwards; }
+  .row.leaving.burst { animation: none; }                 /* удалённое: эффект пыли, а не общий уход */
+  .dust { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .dust i { position: absolute; border-radius: 50%; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(.6) translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes out {
+    to { opacity: 0; transform: scale(.96) translateY(-8px); }
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    max-width: var(--w);
+  }
+  .name {
+    margin-left: 1em;
+    font-size: .68em;
+    font-weight: 600;
+    letter-spacing: .01em;
+    text-shadow: 0 0 3px rgba(0,0,0,.9), 0 1px 6px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.5);
+    white-space: nowrap;
+  }
+
+  /* ───── Аватар ───── */
+  .avatar {
+    flex: none;
+    width: 2.1em; height: 2.1em;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: .85em;
+    font-weight: 650;
+    color: rgba(255,255,255,.95);
+    text-shadow: 0 1px 2px rgba(0,0,0,.4);
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,.55),
+      inset 0 1px 0 rgba(255,255,255,.5),
+      0 6px 14px -4px rgba(0,0,0,.4);
+    transition: opacity .3s;
+  }
+  .avatar img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+  }
+  .avatar.has-img span { display: none; }
+
+  /* ───── Liquid Glass ─────
+     Тело почти прозрачное, весь «объём» держится на кромках:
+     блики по диагонали, тонкое внутреннее свечение у самого края, тень снизу,
+     */
+  .bubble {
+    position: relative;
+    padding: .55em 1em .6em;
+    border-radius: var(--radius);
+    border-bottom-left-radius: 6px;
+    line-height: 1.3;
+    font-weight: 500;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 1px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.85), 0 1px 4px rgba(0,0,0,.7), 0 0 14px rgba(0,0,0,.6);
+    isolation: isolate;
+
+    background:
+      linear-gradient(var(--wash, transparent), var(--wash, transparent)),
+      rgba(var(--bubble-rgb), var(--tint));
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.7) brightness(1.05);
+    backdrop-filter: blur(var(--blur)) saturate(1.7) brightness(1.05);
+
+    box-shadow:
+      inset 1.5px 1.5px 1px -1px rgba(255,255,255,.75),    /* блик: верх-лево */
+      inset -1.5px -1.5px 1px -1px rgba(255,255,255,.45),  /* блик: низ-право */
+      inset 0 0 0 1px rgba(255,255,255,.09),               /* тонкий контур */
+      inset 0 0 7px -2px rgba(255,255,255,.30),            /* свечение только у края */
+      inset 0 -9px 14px -11px rgba(0,0,0,.40),             /* толщина снизу */
+      0 12px 30px -10px rgba(0,0,0,.50),
+      0 2px 5px rgba(0,0,0,.22),
+      0 0 0 1.5px var(--ring, transparent),          /* цветная рамка роли */
+      0 0 16px 1px var(--glow, transparent);         /* свечение роли */
+  }
+  .bubble::before {                       /* зеркальная окантовка, яркая только в двух углах */
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    padding: 1.1px;
+    background: linear-gradient(135deg,
+      var(--rim-hi, rgba(255,255,255,.95)) 0%,
+      var(--rim-mid, rgba(255,255,255,.18)) 22%,
+      var(--rim-lo, rgba(255,255,255,0)) 45%,
+      var(--rim-lo, rgba(255,255,255,0)) 65%,
+      var(--rim-mid2, rgba(255,255,255,.22)) 82%,
+      var(--rim-hi2, rgba(255,255,255,.75)) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* ───── Роли: модератор (зелёный, как меч) и VIP (розовый) ───── */
+  .bubble.mod {
+    --ring: rgba(var(--mod-rgb),.70);
+    --glow: rgba(var(--mod-rgb),.50);
+    --rim-hi: rgba(var(--mod-hi),.98);
+    --rim-mid: rgba(var(--mod-rgb),.60);
+    --rim-lo: rgba(var(--mod-rgb),.38);
+    --rim-mid2: rgba(var(--mod-rgb),.60);
+    --rim-hi2: rgba(var(--mod-hi),.90);
+    --tail-edge: rgba(var(--mod-tail),.85);
+  }
+  .bubble.vip {
+    --ring: rgba(var(--vip-rgb),.70);
+    --glow: rgba(var(--vip-rgb),.50);
+    --rim-hi: rgba(var(--vip-hi),.98);
+    --rim-mid: rgba(var(--vip-rgb),.60);
+    --rim-lo: rgba(var(--vip-rgb),.38);
+    --rim-mid2: rgba(var(--vip-rgb),.60);
+    --rim-hi2: rgba(var(--vip-hi),.90);
+    --tail-edge: rgba(var(--vip-tail),.85);
+  }
+
+  /* ───── Выделенное сообщение (баллы канала): слегка перекрашенное стекло ───── */
+  .bubble.hl { --wash: rgba(var(--hl-rgb),.24); }
+
+  /* ───── Подписчики: цветное кольцо у аватарки и/или точка у ника ───── */
+  .row.sub-ring .avatar {
+    box-shadow:
+      0 0 0 2.5px rgba(var(--sub-rgb),.95),
+      0 0 14px rgba(var(--sub-glow-rgb),.60),
+      inset 0 1px 0 rgba(255,255,255,.5),
+      0 6px 14px -4px rgba(0,0,0,.4);
+  }
+  .row.sub-dot .avatar::after {
+    content: "";
+    position: absolute;
+    right: -2px; bottom: -2px;
+    width: .72em; height: .72em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8bffab, #30d158 58%, #1fa843);
+    box-shadow:
+      0 0 0 2.5px rgba(14,16,26,.92),
+      inset 0 1px 0 rgba(255,255,255,.65),
+      0 0 9px rgba(48,209,88,.75);
+  }
+  .sdot {
+    display: inline-block;
+    width: .6em; height: .6em;
+    margin-right: .4em;
+    vertical-align: .04em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8bffab, #30d158 58%, #1fa843);
+    box-shadow: 0 0 6px rgba(48,209,88,.8), inset 0 .5px 0 rgba(255,255,255,.6);
+  }
+
+  /* Текст: несколько строк, обрезка по --lines */
+  .text {
+    position: relative;
+    z-index: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    overflow: hidden;
+  }
+  .text img.emote {
+    height: 1.55em; width: auto;
+    vertical-align: middle;
+    margin: -.2em .05em -.1em;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
+  }
+
+
+  .stack {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    margin: -.2em .05em -.1em;
+    line-height: 0;
+  }
+  .stack img.emote { margin: 0; }
+  .text img.emote.wide { width: calc(1.55em * 2.2); height: 1.55em; object-fit: fill; }   /* растянутый смайл по команде !w */
+  .stack img.emote.zw {
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+
+  /* ───── Стиль «справа» и «переписка»: облачко и хвостик зеркально с правой стороны ───── */
+  .row.r { flex-direction: row-reverse; margin-left: auto; transform-origin: 100% 100%; }
+  .row.r .col { align-items: flex-end; }
+  .row.r .name { margin-left: 0; margin-right: 1em; }
+  .row.r .bubble { border-bottom-left-radius: var(--radius); border-bottom-right-radius: 6px; }
+  .row.r.grouped .bubble { border-bottom-right-radius: var(--radius); }
+
+  /* ───── Форма облачка ───── */
+  /* pill: все углы круглые */
+  .bub-pill .bubble, .bub-pill .row.r .bubble, .bub-pill .row.grouped .bubble, .bub-pill .row.r.grouped .bubble { border-radius: 1.25em; }   /* одна строка — ровная пилюля; длинное сообщение — те же мягкие углы, а не огромные */
+
+  .row.sw { animation: swap .35s ease both; }
+  @keyframes swap { from { opacity: .35; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row, .row.leaving { animation-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+<div id="chat" aria-live="polite"></div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var CFG = window.PHONE_CONFIG || {};
+  // Значение: сначала адресный параметр, потом config.js, потом значение по умолчанию.
+  function pick(urlKey, cfgKey, def) {
+    if (q.has(urlKey)) return q.get(urlKey);
+    var v = CFG[cfgKey];
+    return (v === undefined || v === null || v === '') ? def : v;
+  }
+  function hexRgb(hex) {               // '#rrggbb' -> [r,g,b] или null
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixWhite(rgb, k) { return rgb.map(function (c) { return Math.round(c + (255 - c) * k); }); }
+  function rgbStr(a) { return a.join(','); }
+
+  var channel = String(pick('channel', 'chatChannel', '')).toLowerCase().replace(/^#/, '').trim();
+  var MAX = Math.max(1, parseInt(pick('max', 'chatMax', 7), 10) || 7);
+  // Время показа сообщения: чем длиннее текст, тем дольше висит (смайл считается за 3 символа).
+  // По умолчанию: 5.5 с + 0.11 с на символ, но не больше 14 с.
+  // chatLife = число секунд для всех сообщений (0 = не скрывать), «auto» = от минимума до максимума по длине текста.
+  var lifeRaw = String(pick('life', 'chatLife', 'auto')).trim().toLowerCase();
+  var FIXED_LIFE = (lifeRaw === 'auto' || lifeRaw === '') ? null : Math.max(0, parseFloat(lifeRaw) || 0) * 1000;
+  var LIFE_MIN  = (parseFloat(pick('lifemin', 'chatLifeMin', 5.5)) || 5.5) * 1000;
+  var LIFE_MAX  = (parseFloat(pick('lifemax', 'chatLifeMax', 14)) || 14) * 1000;
+  var LIFE_CHAR = 0.11 * 1000;             // прибавка на символ (не настраивается)
+  var ignore = String(pick('ignore', 'chatIgnore', 'nightbot,streamelements,moobot,streamlabs,fossabot'))
+    .toLowerCase().split(',').map(function (s) { return s.trim(); });
+  var demo = q.has('demo') || !channel;
+  // Подписчики: dot (зелёная точка у аватарки, по умолчанию) | name (точка у ника) | both | ring (кольцо у аватарки) | off
+  var SUBS = String(pick('subs', 'chatSubs', 'dot')).toLowerCase();
+  // «!!!» в начале сообщения: показывать или убирать (по умолчанию убирается)
+  var trig = pick('trigger', 'chatTrigger', false);
+  var SHOW_TRIGGER = !!trig && String(trig) !== '0' && String(trig) !== 'false';
+  // Стиль: left — все слева, right — все справа, dialog — переписка:
+  // каждый новый автор в ленте переключает сторону, подряд идущие сообщения одного автора — на одной стороне.
+  var STYLE = String(pick('style', 'chatStyle', 'left')).toLowerCase();
+  if (['left', 'right', 'dialog'].indexOf(STYLE) === -1) STYLE = 'left';
+  var dlgLogin = null, dlgRight = true;          // первое сообщение уйдёт влево
+  function sideOf(login) {
+    if (STYLE === 'right') return true;
+    if (STYLE !== 'dialog') return false;
+    if (login !== dlgLogin) { dlgRight = !dlgRight; dlgLogin = login; }
+    return dlgRight;
+  }
+  // Смена стиля на ходу (демо на «Обзоре»): уже выведенные сообщения переставляются, поток не сбрасывается
+  function applyStyle(st) {
+    if (['left', 'right', 'dialog'].indexOf(st) === -1) return;
+    STYLE = st; dlgLogin = null; dlgRight = true;
+    var rows = chat.querySelectorAll('.row:not(.leaving)');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      r.classList.toggle('r', sideOf(r.dataset.login));
+      r.classList.remove('sw'); void r.offsetWidth; r.classList.add('sw');
+    }
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.ovChat) applyStyle(String(e.data.style || ''));
+  });
+  var root = document.documentElement.style;
+
+  var SIZE = parseFloat(pick('size', 'chatSize', 1));
+  root.setProperty('--scale', SIZE > 0 ? SIZE : 1);
+  // ширина задаётся в пикселях при масштабе 1; 18px — базовый кегль чата, поэтому 360px = 20em как раньше
+  var W = parseFloat(pick('width', 'chatWidth', 0));
+  if (W > 0) root.setProperty('--w', (W / 18) + 'em');
+  root.setProperty('--lines', parseInt(pick('lines', 'chatLines', 4), 10) || 4);
+  var T = parseFloat(pick('tint', 'chatTint', 0.62));
+  if (!isNaN(T)) root.setProperty('--tint', T);
+  var SHAPE = pick('shape', 'chatBubbleShape', 'corner');              // форма облачка: corner (по умолчанию) / pill
+  document.documentElement.classList.add('bub-' + (SHAPE === 'pill' ? 'pill' : 'corner'));
+
+  // Цвета: если заданы, переопределяют исходные из CSS; если нет — остаются исходные.
+  var c;
+  if ((c = hexRgb(pick('bubble', 'chatBubbleColor', '')))) root.setProperty('--bubble-rgb', rgbStr(c));
+  if ((c = hexRgb(pick('mod', 'chatModColor', '')))) {
+    root.setProperty('--mod-rgb', rgbStr(c));
+    root.setProperty('--mod-hi', rgbStr(mixWhite(c, 0.7)));
+    root.setProperty('--mod-tail', rgbStr(mixWhite(c, 0.5)));
+  }
+  if ((c = hexRgb(pick('vip', 'chatVipColor', '')))) {
+    root.setProperty('--vip-rgb', rgbStr(c));
+    root.setProperty('--vip-hi', rgbStr(mixWhite(c, 0.7)));
+    root.setProperty('--vip-tail', rgbStr(mixWhite(c, 0.5)));
+  }
+  if ((c = hexRgb(pick('subc', 'chatSubColor', '')))) {
+    root.setProperty('--sub-rgb', rgbStr(c));
+    root.setProperty('--sub-glow-rgb', rgbStr(c));
+  }
+  if ((c = hexRgb(pick('hl', 'chatHlColor', '')))) root.setProperty('--hl-rgb', rgbStr(c));
+  if (q.has('bg')) document.body.classList.add('preview');   // фон для превью; в OBS прозрачный
+
+  var chat = document.getElementById('chat');
+  // Блок чата: ширина в пикселях экрана 1920×1080, блок по центру. Левые сообщения прижаты к левому краю блока, правые — к правому.
+  var BLOCK_W = Math.max(200, parseFloat(pick('blockw', 'chatBlockWidth', 600)) || 600);
+  function placeBlock() {                  // блок по центру экрана (или окна превью); пересчитывается при изменении размера
+    var vw = window.innerWidth || 1920;
+    chat.style.right = 'auto';
+    chat.style.width = BLOCK_W + 'px';
+    chat.style.left = Math.max(0, (vw - BLOCK_W) / 2) + 'px';
+  }
+  placeBlock();
+  window.addEventListener('resize', placeBlock);
+
+  var TAIL_SVG =
+    '<svg class="tail" viewBox="0 0 9 14" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path class="a" d="M9 0 C9 7 6 11.5 0.5 13.6 C0.2 13.8 0.3 14 0.6 14 L9 14 Z"/>' +
+    '<path class="w" d="M9 0 C9 7 6 11.5 0.5 13.6 C0.2 13.8 0.3 14 0.6 14 L9 14 Z"/>' +
+    '<path class="edge" d="M9 1 C9 7.5 6 11.7 0.7 13.6" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"/>' +
+    '</svg>';
+
+  function esc(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function liftColor(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '#ffffff';
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    if (0.2126 * r + 0.7152 * g + 0.0722 * b < 130) {
+      var k = 0.55;
+      r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k);
+    }
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  /* ───── Сторонние смайлы: 7TV, BetterTTV, FrankerFaceZ ─────
+     Загружаются один раз по id канала (его присылает сам чат). Если какой-то сервис
+     не ответил — просто пропускаем его, остальные работают. */
+  var thirdParty = {};   // слово -> {url, zw}
+  var emotesPromise = null;
+
+  function loadThirdParty(roomId) {
+    if (emotesPromise) return emotesPromise;
+
+    function get(url) {
+      return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    function add(name, url, zw) { if (name && url) thirdParty[name] = { url: url, zw: !!zw }; }
+    function ffzUrl(e) {
+      var u = e.urls && (e.urls['2'] || e.urls['1'] || e.urls['4']);
+      return u ? (u.indexOf('//') === 0 ? 'https:' + u : u) : null;
+    }
+    function stv(list) {
+      (list || []).forEach(function (e) {
+        var zw = (e.flags & 1) || (e.data && (e.data.flags & 256));
+        add(e.name, 'https://cdn.7tv.app/emote/' + e.id + '/2x.webp', zw);
+      });
+    }
+
+    var work = Promise.all([
+      get('https://api.betterttv.net/3/cached/emotes/global'),
+      get('https://api.frankerfacez.com/v1/set/global'),
+      get('https://7tv.io/v3/emote-sets/global'),
+      get('https://api.betterttv.net/3/cached/users/twitch/' + roomId),
+      get('https://api.frankerfacez.com/v1/room/id/' + roomId),
+      get('https://7tv.io/v3/users/twitch/' + roomId)
+    ]).then(function (r) {
+      // порядок важен: канальные смайлы перекрывают глобальные
+      (r[0] || []).forEach(function (e) { add(e.code, 'https://cdn.betterttv.net/emote/' + e.id + '/2x.webp'); });
+      if (r[1] && r[1].sets) (r[1].default_sets || []).forEach(function (id) {
+        ((r[1].sets[id] || {}).emoticons || []).forEach(function (e) { add(e.name, ffzUrl(e)); });
+      });
+      if (r[2]) stv(r[2].emotes);
+      if (r[3]) (r[3].channelEmotes || []).concat(r[3].sharedEmotes || []).forEach(function (e) {
+        add(e.code, 'https://cdn.betterttv.net/emote/' + e.id + '/2x.webp');
+      });
+      if (r[4] && r[4].sets) Object.keys(r[4].sets).forEach(function (k) {
+        (r[4].sets[k].emoticons || []).forEach(function (e) { add(e.name, ffzUrl(e)); });
+      });
+      if (r[5] && r[5].emote_set) stv(r[5].emote_set.emotes);
+    });
+
+    // не держим чат дольше 5 секунд, если сервисы тормозят
+    emotesPromise = Promise.race([work, new Promise(function (res) { setTimeout(res, 5000); })]);
+    return emotesPromise;
+  }
+
+  function emoteImg(p, cls) {
+    return '<img class="emote' + (cls ? ' ' + cls : '') + '" alt="' + esc(p.name || '') + '" src="' + p.url + '">';
+  }
+
+  function renderText(text, emotesTag, offset) {
+    offset = offset || 0;
+    var chars = Array.from(text), ranges = [], parts = [], pos = 0;
+    if (emotesTag) {
+      emotesTag.split('/').forEach(function (part) {
+        var bits = part.split(':');
+        if (bits.length < 2) return;
+        bits[1].split(',').forEach(function (r) {
+          var se = r.split('-');
+          var s0 = +se[0] - offset, e0 = +se[1] - offset;
+          if (s0 < 0) return;
+          ranges.push({ id: bits[0], s: s0, e: e0 });
+        });
+      });
+      ranges.sort(function (a, b) { return a.s - b.s; });
+    }
+
+    function pushText(str) {
+      str.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        var t = thirdParty[w];
+        if (t) parts.push({ emote: true, zw: t.zw, name: w, url: t.url });
+        else parts.push({ text: w });
+      });
+    }
+    ranges.forEach(function (r) {
+      if (r.s < pos) return;
+      pushText(chars.slice(pos, r.s).join(''));
+      parts.push({ emote: true, name: chars.slice(r.s, r.e + 1).join(''),
+        url: 'https://static-cdn.jtvnw.net/emoticons/v2/' + r.id + '/default/dark/2.0' });
+      pos = r.e + 1;
+    });
+    pushText(chars.slice(pos).join(''));
+
+    // команда !w: слово «!w» перед смайлом растягивает этот смайл (само слово в чате не показывается)
+    for (var k = 0; k < parts.length; k++) {
+      if (!parts[k].emote && parts[k].text && parts[k].text.toLowerCase() === '!w') {
+        parts.splice(k, 1);
+        for (var q = k; q < parts.length; q++) { if (parts[q].emote) { parts[q].wide = true; break; } if (!parts[q].emote && parts[q].text && !/^\s+$/.test(parts[q].text)) break; }
+        k--;
+      }
+    }
+
+    // сборка; «нулевой ширины» смайлы 7TV накладываются на предыдущий смайл
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p.emote) { out += esc(p.text); continue; }
+      if (p.zw) { out += emoteImg(p); continue; }
+      var overlays = [], j = i + 1;
+      while (j < parts.length) {
+        var n = parts[j];
+        if (!n.emote && /^\s+$/.test(n.text)) {
+          if (j + 1 < parts.length && parts[j + 1].emote && parts[j + 1].zw) { overlays.push(parts[j + 1]); j += 2; continue; }
+          break;
+        }
+        if (n.emote && n.zw) { overlays.push(n); j++; continue; }
+        break;
+      }
+      if (overlays.length) {
+        out += '<span class="stack">' + emoteImg(p, p.wide ? 'wide' : '') + overlays.map(function (o) { return emoteImg(o, 'zw'); }).join('') + '</span>';
+        i = j - 1;
+      } else {
+        out += emoteImg(p, p.wide ? 'wide' : '');
+      }
+    }
+    return out;
+  }
+
+  /* ───── Аватарки ─────
+     Берём через открытый сервис decapi.me (без ключей Twitch).
+     Результат кэшируется; пока грузится или если не нашлось — буква ника на цветном фоне. */
+  var avatarCache = {};
+  try { avatarCache = JSON.parse(localStorage.getItem('lg_avatars') || '{}'); } catch (e) {}
+  var pending = {};
+
+  function saveCache() {
+    try { localStorage.setItem('lg_avatars', JSON.stringify(avatarCache)); } catch (e) {}
+  }
+
+  function applyAvatar(el, url) {
+    // Twitch хранит аватар в разных размерах (28/50/70/150/300/600): берём 150x150 вместо 300x300
+    url = url.replace(/-\d+x\d+(\.\w+)$/, '-150x150$1');
+    var img = new Image();
+    img.alt = '';
+    img.onload = function () {
+      el.appendChild(img);
+      el.classList.add('has-img');
+    };
+    img.src = url;
+  }
+
+  function loadAvatar(el, login) {
+    if (avatarCache[login]) { applyAvatar(el, avatarCache[login]); return; }
+    if (demo) return;
+    if (!pending[login]) {
+      pending[login] = fetch('https://decapi.me/twitch/avatar/' + encodeURIComponent(login))
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          t = t.trim();
+          if (/^https:\/\/static-cdn\.jtvnw\.net\//.test(t)) {
+            avatarCache[login] = t; saveCache();
+            return t;
+          }
+          return null;
+        })
+        .catch(function () { return null; });
+    }
+    pending[login].then(function (url) { if (url) applyAvatar(el, url); });
+  }
+
+  function fallbackBg(color) {
+    var c = liftColor(color);
+    return 'linear-gradient(135deg,' + c + ', rgba(40,44,70,.9))';
+  }
+
+  /* ───── Сообщения ───── */
+  function removeRow(el, burst) {
+    if (!el || !el.parentNode || el.classList.contains('leaving')) return;
+    var prev = el.previousElementSibling, next = el.nextElementSibling;
+    // исчез последний из серии одного автора — аватар и хвостик получает предыдущее сообщение
+    if (!el.classList.contains('grouped') && prev && !prev.classList.contains('leaving') &&
+        prev.dataset.login === el.dataset.login) prev.classList.remove('grouped');
+    // исчез первый из серии — следующее снова показывает ник
+    if (!el.classList.contains('follow') && next && !next.classList.contains('leaving') &&
+        next.dataset.login === el.dataset.login) next.classList.remove('follow');
+    el.classList.add('leaving');
+    if (burst) { dust(el); setTimeout(function () { el.remove(); }, 950); return; }
+    setTimeout(function () { el.remove(); }, 500);
+  }
+
+  // Удалённое модератором/владельцем сообщение рассыпается в пыль (таймерное — не трогаем)
+  function dust(el) {
+    el.classList.add('burst');
+    var bubble = el.querySelector('.bubble'), text = el.querySelector('.text');
+    if (!bubble) return;
+    var nameEl = el.querySelector('.name'), color = (nameEl && nameEl.style.color) || '#ffffff';
+    var w = bubble.offsetWidth, h = bubble.offsetHeight, n = Math.max(14, Math.min(40, Math.round((w * h) / 260)));
+    if (text) text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+    var box = document.createElement('div'); box.className = 'dust'; bubble.appendChild(box);
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('i'), s = 2 + Math.random() * 3.5;
+      d.style.cssText = 'left:' + (Math.random() * w) + 'px;top:' + (Math.random() * h) + 'px;width:' + s + 'px;height:' + s + 'px;background:' + color;
+      box.appendChild(d);
+      var dx = (Math.random() - 0.35) * 140, dy = -(25 + Math.random() * 110);
+      d.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 0.95 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.15)', opacity: 0 }
+      ], { duration: 560 + Math.random() * 380, delay: Math.random() * 120, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+    }
+    el.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(3px)' }],
+      { duration: 500, delay: 380, easing: 'ease-in', fill: 'forwards' });
+  }
+
+  // удалённые id и «очистки» — чтобы сообщение, которое ещё не успело появиться, тоже не показалось
+  var deletedIds = {}, deletedCount = 0, clearedAll = 0, clearedUser = {};
+  function burstById(id) {
+    var rows = chat.querySelectorAll('.row:not(.leaving)');
+    for (var i = 0; i < rows.length; i++) if (rows[i].dataset.id === id) { removeRow(rows[i], true); return; }
+  }
+  function burstUser(login) {
+    var rows = chat.querySelectorAll('.row:not(.leaving)'), k = 0;
+    for (var i = 0; i < rows.length; i++) if (rows[i].dataset.login === login) {
+      (function (r, delay) { setTimeout(function () { removeRow(r, true); }, delay); })(rows[i], k++ * 40);
+    }
+  }
+  function burstAll() {
+    var rows = chat.querySelectorAll('.row:not(.leaving)');
+    for (var i = 0; i < rows.length; i++) (function (r, delay) { setTimeout(function () { removeRow(r, true); }, delay); })(rows[i], i * 40);
+  }
+
+  function addMessage(login, name, color, html, role, opts) {
+    opts = opts || {};
+    var subRing = opts.sub && SUBS === 'ring';
+    var subAv = opts.sub && (SUBS === 'dot' || SUBS === 'both');
+    var subDot = opts.sub && (SUBS === 'name' || SUBS === 'both');
+    var rows = chat.querySelectorAll('.row:not(.leaving)');
+    var prev = rows[rows.length - 1];
+    var follow = prev && prev.dataset.login === login;
+    if (follow) prev.classList.add('grouped');
+
+    var el = document.createElement('div');
+    el.className = 'row' + (follow ? ' follow' : '') + (subRing ? ' sub-ring' : '') + (subAv ? ' sub-dot' : '') + (sideOf(login) ? ' r' : '');
+    el.dataset.login = login;
+    el.dataset.id = opts.id || '';
+    el.innerHTML =
+      '<div class="avatar" style="background-image:' + fallbackBg(color) + '"><span>' + esc(name.charAt(0).toUpperCase()) + '</span></div>' +
+      '<div class="col">' +
+        '<div class="name" style="color:' + liftColor(color) + '">' + (subDot ? '<i class="sdot"></i>' : '') + esc(name) + '</div>' +
+        '<div class="bubble' + (role ? ' ' + role : '') + (opts.hl ? ' hl' : '') + '"><div class="text">' + html + '</div>' + '</div>' +
+      '</div>';
+    chat.appendChild(el);
+    loadAvatar(el.querySelector('.avatar'), login);
+
+    rows = chat.querySelectorAll('.row:not(.leaving)');
+    for (var i = 0; i < rows.length - MAX; i++) removeRow(rows[i]);
+    var life = FIXED_LIFE;
+    if (life === null) {
+      var len = el.querySelector('.text').textContent.length + 3 * el.querySelectorAll('.text img.emote').length;
+      life = Math.min(LIFE_MAX, LIFE_MIN + len * LIFE_CHAR);
+    }
+    if (life > 0) setTimeout(function () { removeRow(el); }, life);
+  }
+
+  /* ───── Демо ───── */
+  if (demo) {
+    var samples = [
+      ['mia_plays', 'Mia_plays', '#ff5fa2', 'Привет всем! Только зашла на стрим', '', 'sub'],
+      ['kotlet', 'kotlet', '#4fc3f7', 'Ребята, я правильно понимаю, что в этом забеге нельзя использовать телепорт после третьего босса? Просто в прошлый раз у меня всё сломалось и пришлось начинать заново'],
+      ['kotlet', 'kotlet', '#4fc3f7', 'ладно, уже неважно'],
+      ['nightowl', 'NightOwl', '#9be564', 'Стекло как в новом айфоне, очень красиво смотрится на фоне игры, а ещё облачко можно сделать пилюлей', '', 'hl sub'],
+      ['sasha_dev', 'sasha_dev', '#c792ea', 'А как это в OBS подключать?'],
+      ['vlad', 'Vlad', '#ffb84d', 'GG, отличная катка, особенно момент в самом конце когда ты ушёл от трёх врагов сразу и ещё успел собрать все монеты на карте', 'mod', 'sub'],
+      ['luna', 'luna', '#ff7a7a', 'Скинь потом настройки, пожалуйста', 'vip']
+    ];
+    var i = 0;
+    (function next() {
+      var s = samples[i++ % samples.length];
+      addMessage(s[0], s[1], s[2], esc(s[3]), s[4], { hl: /hl/.test(s[5] || ''), sub: /sub/.test(s[5] || '') });
+      setTimeout(next, 2000 + Math.random() * 1500);
+    })();
+    return;
+  }
+
+  /* ───── Twitch IRC (анонимно, только чтение) ───── */
+  var ws, retry = 0;
+
+  function connect() {
+    ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+    ws.onopen = function () {
+      retry = 0;
+      ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+      ws.send('PASS SCHMOOPIIE');
+      ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
+      ws.send('JOIN #' + channel);
+    };
+    ws.onmessage = function (ev) { ev.data.split('\r\n').forEach(handleLine); };
+    ws.onclose = function () { retry = Math.min(retry + 1, 6); setTimeout(connect, 1000 * retry); };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+
+  function handleLine(line) {
+    if (!line) return;
+    if (line.indexOf('PING') === 0) { ws.send('PONG :tmi.twitch.tv'); return; }
+
+    var tags = {}, rest = line;
+    if (line[0] === '@') {
+      var sp = line.indexOf(' ');
+      line.slice(1, sp).split(';').forEach(function (t) {
+        var kv = t.split('=');
+        tags[kv[0]] = kv[1] || '';
+      });
+      rest = line.slice(sp + 1);
+    }
+    // модерация: удаление одного сообщения и очистка (чата целиком или сообщений пользователя при бане/таймауте)
+    var mc = rest.match(/^:tmi\.twitch\.tv CLEARMSG #[^ ]+/);
+    if (mc) {
+      var tid = tags['target-msg-id'];
+      if (tid) { deletedIds[tid] = true; if (++deletedCount > 500) { deletedIds = {}; deletedCount = 0; } burstById(tid); }
+      return;
+    }
+    var mch = rest.match(/^:tmi\.twitch\.tv CLEARCHAT #[^ ]+(?: :(.*))?$/);
+    if (mch) {
+      var target = mch[1] ? mch[1].trim().toLowerCase() : '', at = +tags['tmi-sent-ts'] || Date.now();   // время сервера Twitch, а не часов браузера
+      if (!target) { clearedAll = at; burstAll(); }
+      else { clearedUser[target] = at; burstUser(target); }
+      return;
+    }
+    var m = rest.match(/^:([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);
+    if (!m) return;
+
+    var login = m[1].toLowerCase(), text = m[2];
+    if (ignore.indexOf(login) !== -1) return;
+    // Команды ботов («!команда») скрываем, но сообщения с ровно тремя «!!!» пропускаем (для озвучки)
+    var offset = 0;
+    var wideOk = /^!w\s/i.test(text) && !!tags.emotes;                    // «!w смайл» — растянутый смайл, а не команда бота
+    if (text.charAt(0) === '!' && !wideOk) {
+      if (!/^!!!(?!!)/.test(text)) return;
+      if (!SHOW_TRIGGER) { offset = text.match(/^!!!\s*/)[0].length; text = text.slice(offset); }
+      if (!text.trim()) return;
+    }
+
+    var action = text.match(/^\u0001ACTION (.*)\u0001$/);
+    if (action) text = action[1];
+
+    var ready = tags['room-id'] ? loadThirdParty(tags['room-id']) : Promise.resolve();
+    var disp = tags['display-name'] || m[1], col = tags.color, emo = tags.emotes;
+    // роль по значкам: модератор приоритетнее VIP
+    var badges = ',' + (tags.badges || '') + ',';
+    var role = (/,moderator\//.test(badges) || tags.mod === '1') ? 'mod' : (/,vip\//.test(badges) ? 'vip' : '');
+    var opts = {
+      hl: tags['msg-id'] === 'highlighted-message',                 // «Выделить сообщение» за баллы канала
+      sub: /,(subscriber|founder)\//.test(badges) || tags.subscriber === '1'
+    };
+    var msgId = tags.id || '', sent = +tags['tmi-sent-ts'] || Date.now();
+    opts.id = msgId;
+    ready.then(function () {
+      if (msgId && deletedIds[msgId]) return;
+      if (sent <= clearedAll || (clearedUser[login] && sent <= clearedUser[login])) return;
+      addMessage(login, disp, col, renderText(text, emo, offset), role, opts);
+    });
+  }
+
+  connect();
+})();
+</script>
+</body>
+</html>

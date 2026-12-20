@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Настройки оверлеев · Overlay settings</title>
+<style>:root{--bg:#050506;--fg:#f5f5f7;--sub:rgba(245,245,247,.58);--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.055)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1100px 600px at 50% -10%,#1a1c26 0%,#050506 62%) no-repeat fixed,var(--bg);padding:24px 16px 104px;overflow-x:hidden}
+span.ru{display:inline}span.en{display:none}
+body.en span.ru{display:none}body.en span.en{display:inline}
+.wrap{max-width:1440px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.hdrr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:700;letter-spacing:-.6px;margin:0}
+.sub{color:var(--sub);font-size:14px;margin-top:4px;line-height:1.45}
+.seg{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);gap:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--sub);font:600 14px/1 -apple-system,"SF Pro Text",Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;transition:background .3s,color .3s}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:#f5f5f7;color:#0b0b0d}
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 900px;align-items:start}
+.layout.solo{grid-template-columns:minmax(0,1fr)}
+.layout.solo .preview{display:none}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.preview{position:static!important;order:-1}}
+.tab{display:none}
+.tab.on{display:block}
+.tab.anim{animation:slideIn .46s cubic-bezier(.2,.9,.25,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(var(--dx,60px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tab.anim{animation:none}}
+.card{background:var(--glass);border-radius:22px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
+.card h2{font-size:12px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--sub);margin:0 0 14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px 16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.card h2+.f,.card h2+.note,.card h2+.how,.card h2+div>.f:first-child{border-top:0;padding-top:0}
+.f .lbl b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.f .lbl .d,.note,.how,.sub{color:var(--sub)}
+.f .lbl .d{display:block;font-size:13px;line-height:1.45}
+.note{display:block;font-size:13px;line-height:1.45;margin:0 0 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=text],input[type=number],select,textarea{width:100%;font:500 15px/1.25 -apple-system,"SF Pro Text",Inter,sans-serif;color:var(--fg);background:rgba(255,255,255,.06);border:0;border-radius:12px;padding:10px 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);outline:none}
+textarea{resize:vertical;min-height:74px}
+input:focus,select:focus,textarea:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+select option{background:#15161b}
+input[type=color]{width:46px;height:32px;border:0;border-radius:10px;padding:0;background:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.sw{position:relative;width:52px;height:32px;display:inline-block;flex:none;justify-self:end}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.14);transition:background .25s;cursor:pointer}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.2,.5,1);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw input:checked+i{background:#30d158}
+.sw input:checked+i:after{transform:translateX(20px)}
+.glowrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.glowrow:first-of-type{border-top:0;padding-top:0}
+.glowrow b{font-size:15px;font-weight:600}
+.gc{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.preview{position:sticky;top:18px}
+.pvhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pvhead h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--sub)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#14161d,#070709);box-shadow:inset 0 0 0 1px var(--line)}
+.fr{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;transition:opacity .35s ease}
+.fr.hide{opacity:0;pointer-events:none}
+button.hide{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.btns button,.pill,.pillsm{appearance:none;border:0;cursor:pointer;font:600 14px/1 -apple-system,"SF Pro Text",Inter,sans-serif;color:var(--fg);padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s}
+.btns button:hover,.pill:hover,.pillsm:hover{background:rgba(255,255,255,.14)}
+.pillsm{padding:9px 14px;font-size:13px}
+.pill.solid{background:#f5f5f7;color:#0b0b0d;box-shadow:none}
+.save{position:fixed;left:0;right:0;bottom:0;padding:14px 16px;background:rgba(5,5,6,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--line);z-index:10}
+.save .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.save .msg{font-size:14px;color:var(--sub)}
+.save .msg.ok{color:#30d158}.save .msg.err{color:#ff453a}
+.how{font-size:14px;line-height:1.55}
+.how ol{margin:8px 0 0;padding-left:20px}
+.how ol li{margin:4px 0}
+.how b{color:var(--fg);font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#ffd60a}
+@media (max-width:640px){.f{grid-template-columns:1fr}.gc,.sw{justify-self:start;justify-content:flex-start}.pair{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:4px}
+.dot,.dot2{width:12px;height:12px;border-radius:50%;margin-top:5px;background:rgba(255,255,255,.25)}
+.dot.ok,.dot2.ok{background:#30d158}.dot.bad,.dot2.bad{background:#ff453a}.dot.warn,.dot2.warn{background:#ffd60a}
+.t{font-size:15px;font-weight:600}
+.d2{font-size:14px;color:var(--sub);line-height:1.5;grid-column:2}
+.res{font-size:15px;line-height:1.55;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);margin-top:12px}
+.res b{font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#cfd2da;background:rgba(0,0,0,.35);border-radius:14px;padding:12px;max-height:340px;overflow:auto}
+
+body .hh{display:none}body.home .hh{display:inline}body.home .hd{display:none}
+.pvctl{margin-top:16px;display:grid;gap:14px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:8px}
+.ctl label b{color:var(--sub);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:#468cff;margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px}
+.ctl.hide{display:none}
+.ticks i{font-style:normal}
+
+.wallbox{padding-top:4px}
+.wallbox>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);padding:14px 0 10px}
+.wallbox>summary::-webkit-details-marker{display:none}
+.wallbox>summary:before{content:"▸  ";}
+.wallbox[open]>summary:before{content:"▾  ";}
+
+.livebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lb{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06);font-size:13px}
+.lb .dot{margin:0;width:9px;height:9px;flex:none}
+.lb b{font-weight:600;flex:none}
+.lb span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* демо на «Обзоре»: живые виджеты поверх «стрима» */
+.demo{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,#23304d 0%,#0d1220 55%,#070a12 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.dwrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.dfr{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;background:transparent;pointer-events:none}
+
+/* Instagram: зоны для перетаскивания */
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.drop{border:1.5px dashed rgba(255,255,255,.25);border-radius:14px;padding:14px;text-align:center;cursor:pointer;color:var(--sub);font-size:13px;line-height:1.35}
+.drop.over{border-color:#7aa7ff;background:rgba(122,167,255,.08)}
+/* превью чата: 1920×1080 в масштабе, как у нотча и iPhone */
+.cprev{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#14161d,#070709);box-shadow:inset 0 0 0 1px var(--line);margin-top:8px}
+.cprev iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.colin{width:64px;height:34px;padding:2px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;cursor:pointer}
+.cstyle{margin-top:14px}
+.cs-head{margin-bottom:8px}
+.srange{width:100%;accent-color:#fff}
+.sopts{margin-top:10px;min-height:44px}
+.sop{display:none;font-size:14px;color:var(--sub)}
+.sop.on{display:block}
+.sop b{display:block;color:var(--fg);font-size:15px;margin-bottom:2px}
+.sop .d{display:block}
+.cstick{position:sticky;top:12px;z-index:30}
+.cstick .card{background:#101117;margin-bottom:0;box-shadow:0 16px 34px -14px rgba(0,0,0,.75)}
+.dfr.dc{left:40px;top:0;height:1080px}
+.cap{margin:22px 0 -4px}
+.lead{font-size:15px;color:var(--sub);margin:0 0 16px;line-height:1.5}
+.ben{margin:0 0 18px}
+.ben b{display:block;font-size:17px;font-weight:700;color:#fff;margin-bottom:4px}
+.ben .bd{font-size:14px;color:var(--sub);line-height:1.5}
+
+/* окошко обоев: пропорция экрана телефона 250:468 */
+.wdrop-wrap{display:flex;justify-content:center;padding:6px 0 4px}
+.wdrop{position:relative;width:200px;aspect-ratio:250/468;border-radius:28px;border:1.5px dashed rgba(255,255,255,.25);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.04);transition:border-color .15s}
+.wdrop:hover,.wdrop.over,.wdrop:focus-visible{border-color:rgba(255,255,255,.7);outline:none}
+.wdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wdrop-empty{padding:16px;color:var(--sub);font-size:13px;line-height:1.4}
+.wdrop-empty small{display:block;margin-top:8px;color:var(--fg);font-size:12px;opacity:.8}
+.cmsg{font-size:13px;color:var(--sub);margin-top:6px;min-height:1em}
+/* поля с единицами («минут») */
+.withu{display:flex;align-items:center;gap:10px}
+.withu input{flex:1;min-width:0}
+.withu .unit{color:var(--sub);font-size:14px;white-space:nowrap}
+/* «хвостики»: свой шеврон в списке, без стрелочек у чисел, отступ от края панели */
+select{-webkit-appearance:none;appearance:none;padding-right:40px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-opacity='.65' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px;cursor:pointer}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.f>select,.f>input[type=text],.f>input[type=number],.f>.withu{justify-self:end;width:calc(100% - 16px);margin-right:16px}
+
+/* рамка обрезки сетки */
+.crop{margin-top:12px}
+.cwrap{position:relative;overflow:hidden;border-radius:12px;background:#0b0c10;user-select:none;touch-action:none}
+.cwrap img{display:block;width:100%;height:auto}
+.cframe{position:absolute;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+.ch{position:absolute;width:18px;height:18px;border-radius:5px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.ch.tl{left:-10px;top:-10px;cursor:nwse-resize}
+.ch.br{right:-10px;bottom:-10px;cursor:nwse-resize}
+
+/* кнопка подсказки и выезжающая панель */
+.hintrow{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:14px;color:var(--fg)}
+.hintbtn{width:26px;height:26px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--fg);font-weight:700;cursor:pointer;flex:none}
+.hintbtn:hover{background:rgba(255,255,255,.08)}
+.hscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+.hscrim.open{opacity:1;pointer-events:auto}
+.hint{position:fixed;top:0;right:0;height:100vh;width:min(460px,94vw);box-sizing:border-box;background:#101117;border-left:1px solid rgba(255,255,255,.1);box-shadow:-18px 0 40px -18px rgba(0,0,0,.8);transform:translateX(104%);transition:transform .28s ease;z-index:100;overflow-y:auto;padding:20px 22px 40px}
+.hint.open{transform:none}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hhead b{font-size:16px}
+.hclose{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--fg);font-size:20px;cursor:pointer;line-height:1}
+.hstep{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.hnum{width:28px;height:28px;border-radius:50%;background:#fff;color:#101117;display:grid;place-items:center;font-weight:700;font-size:14px}
+.hbody p{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--fg)}
+.hbody img{display:block;width:100%;max-width:300px;border-radius:12px}
+.sfig{position:relative;width:100%;max-width:300px;overflow:hidden;border-radius:12px;background:#0b0c10}
+.sfig img{display:block;width:100%;height:auto}
+.sfig .cframe{position:absolute;box-sizing:border-box}
+
+.permslot{margin-top:10px}
+.permbtn{background:#fff;color:#101117;border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+
+/* переключатель «Скрин 1 / Скрин 2» */
+.ctabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 8px}
+.ctabs:empty{display:none}
+.ctab{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--fg);cursor:pointer;font-size:13px}
+.ctab.on{background:#fff;color:#101117;border-color:#fff}
+/* подсказка: два скрина рядом */
+.pair2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair2 img{width:100%;max-width:none;border-radius:10px;display:block}
+.pair2 .sfig{max-width:none}
+.tip{position:relative;display:inline-block;cursor:help;color:#9fd3e6;font-weight:600;text-decoration:underline dotted;outline:none}
+.tipbox{display:none;position:absolute;left:-6px;bottom:calc(100% + 8px);width:300px;padding:10px 12px;border-radius:12px;background:#1b1d26;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.5);color:#e8eaf0;font-size:12.5px;font-weight:400;line-height:1.45;text-decoration:none;z-index:40}
+.tipbox b{font-weight:600}
+.tip:hover .tipbox,.tip:focus .tipbox{display:block}
+.hl{border-left:3px solid #9fd3e6;background:rgba(159,211,230,.08);border-radius:0 12px 12px 0;padding:10px 14px;margin:6px 0 12px}
+.hl .note{margin:0}
+.warn{border-left:3px solid #f5c542;background:rgba(245,197,66,.12);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.45;color:#f7e7a8}
+.disc{margin:18px 0 6px;padding:4px 0}
+.disc>summary{cursor:pointer;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--sub);list-style:none}
+.disc>summary::-webkit-details-marker{display:none}
+.disc[open]>summary{margin-bottom:10px}
+.disc .note{margin:0;max-width:640px}
+.tipbox *{font-size:inherit;font-weight:inherit;letter-spacing:0;text-transform:none}
+/* обои по умолчанию: строка с переключателем, как в остальных настройках */
+.wdbox{ margin:10px 0 4px; }
+.wdbox .wdhint{ margin:0 0 6px; }
+.wdbox .wdrow{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.wdbox .wdname{ font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* блок «Обновления» справа внизу */
+.updpanel{ position:fixed; right:18px; bottom:84px; z-index:50; width:min(380px,calc(100vw - 36px)); font-size:14px; }
+.updtoggle{ float:right; border-radius:999px; padding:9px 16px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.updbody{ position:absolute; right:0; bottom:calc(100% + 10px); width:100%; max-height:70vh; overflow:auto; padding:16px; border-radius:16px; background:#1c1c1e; box-shadow:0 12px 40px rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08); }
+.updbody[hidden], .updchanges[hidden]{ display:none; }
+.updstatus{ margin:0 0 12px; font-weight:600; }
+.upddrop{ border:1.5px dashed rgba(255,255,255,.25); border-radius:12px; padding:18px 12px; text-align:center; cursor:pointer; margin-bottom:10px; }
+.upddrop.over{ border-color:#30d158; background:rgba(48,209,88,.08); }
+.upddrop.off{ opacity:.4; cursor:default; pointer-events:none; }
+.updroot{ margin-bottom:10px; }
+.updroot .note{ margin:0 0 6px; }
+.updbtns{ display:flex; flex-wrap:wrap; gap:8px; }
+.updchanges{ margin-top:12px; border-top:1px solid rgba(255,255,255,.08); padding-top:10px; }
+.updrel{ margin-bottom:12px; }
+.updrel ul{ margin:6px 0 0; padding-left:18px; }
+.updrel li{ margin:3px 0; }
+.updrel.cur b{ color:#30d158; }
+
+/* появление строк, которые открываются опцией */
+[data-when].wshow{animation:slideIn .4s cubic-bezier(.22,.8,.24,1) both;--dx:0px}
+/* подпись превью: слайд при смене нотч/айленд/iPhone */
+.pvhead h2{display:inline-block;transition:opacity .17s ease,transform .17s ease}
+.pvhead h2.pvout{opacity:0;transform:translateX(-10px)}
+.pvhead h2.pvin{animation:pvIn .38s cubic-bezier(.22,.8,.24,1)}
+@keyframes pvIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+</style>
+<script>window.T=(ru,en)=>document.body.classList.contains("en")?en:ru;</script>
+<script src="version.js"></script>
+<script src="changes.js"></script>
+<script src="lib/zip.js"></script>
+</head>
+<body><div class="wrap"><header><div><h1><span class="hd"><span class="ru">Настройки оверлеев</span><span class="en">Overlay settings</span></span><span class="hh"><span class="ru">iOS Soft-UI для твоего стрима</span><span class="en">iOS Soft-UI for your stream</span></span></h1><div class="sub"><span class="hd"><span class="ru">Меняй поля — превью справа обновляется сразу. Внизу сохрани в папку «stream-overlay-data».</span><span class="en">Change fields — the preview on the right updates instantly. Save at the bottom to the “stream-overlay-data” folder.</span></span><span class="hh"><span class="ru">Персонализация, которой не дают агрегаторы. Всё настраивается здесь.</span><span class="en">Personalization your aggregator can’t give you. Set it all here.</span></span></div></div><div class="hdrr"><button class="pillsm" id="lang">English</button><div class="seg" role="tablist"><button data-tab="home" class="on"><span class="ru">Обзор</span><span class="en">Overview</span></button><button data-tab="notch"><span class="ru">Нотч</span><span class="en">Notch</span></button><button data-tab="phone"><span class="ru">iPhone</span><span class="en">iPhone</span></button><button data-tab="chat"><span class="ru">Чат</span><span class="en">Chat</span></button><button data-tab="common"><span class="ru">Подключения</span><span class="en">Connections</span></button><button data-tab="diag"><span class="ru">Диагностика</span><span class="en">Diagnostics</span></button><button data-tab="help"><span class="ru">Справка</span><span class="en">Help</span></button></div></div></header><div class="layout" id="layout"><div><section class="tab on" id="t-home"><div class="card"><h2><span class="ru">Как это выглядит</span><span class="en">How it looks</span></h2><div class="demo" id="dStage"><div class="dwrap" id="dWrap"><iframe class="dfr" id="dN" title="Notch demo" tabindex="-1"></iframe><iframe class="dfr" id="dP" title="iPhone demo" tabindex="-1"></iframe><iframe class="dfr dc" id="dC" title="Chat demo" tabindex="-1"></iframe></div></div><div class="cap"><p class="note"><span class="ru">Живая демо-сцена: виджеты работают так же, как в OBS и повторяют один и тот же сценарий: музыка, зрители, оповещения, Telegram, смена обоев и чат.</span><span class="en">A live demo scene: the widgets run exactly as in OBS and repeat one script: music, viewers, alerts, Telegram, a wallpaper change and the chat.</span></p></div></div><div class="card"><h2><span class="ru">Что даёт эта система</span><span class="en">What this system gives you</span></h2><p class="lead"><span class="ru">Один набор оверлеев вместо разрозненных оповещений и музыки. Всё настраивается здесь, без правки файлов.</span><span class="en">One set of overlays instead of scattered alerts and music. Everything is set up here, with no file editing.</span></p><div class="ben"><b><span class="ru">Универсальность</span><span class="en">Universal</span></b><div class="bd"><span class="ru">Работает от бесплатной подписки до траты баллов канала: события приходят через Streamer.bot. Звук остаётся у агрегатора, картинку с анимацией даёт виджет.</span><span class="en">Works from a free subscription to channel-point redemptions: events arrive through Streamer.bot. The aggregator keeps the sound, the widget provides the animated visuals.</span></div></div><div class="ben"><b><span class="ru">Все оповещения в одном месте</span><span class="en">All alerts in one place</span></b><div class="bd"><span class="ru">Подписки, донаты<span class="tip" tabindex="0">*<span class="tipbox"><span class="ru">Донаты работают через Streamer.bot с этими сервисами: Twitch, Streamlabs, StreamElements и Ko-fi. Русские сервисы (DonationAlerts, Donatty, DonatePay) пока подключить не можем по техническим причинам.</span><span class="en">Donations work through Streamer.bot with these services: Twitch, Streamlabs, StreamElements and Ko-fi. Russian donation services (DonationAlerts, Donatty, DonatePay) cannot be connected yet, for technical reasons.</span></span></span>, фолловы, рейды и траты баллов: один стиль и одна точка настройки.</span><span class="en">Subscriptions, donations<span class="tip" tabindex="0">*<span class="tipbox"><span class="ru">Донаты работают через Streamer.bot с этими сервисами: Twitch, Streamlabs, StreamElements и Ko-fi. Русские сервисы (DonationAlerts, Donatty, DonatePay) пока подключить не можем по техническим причинам.</span><span class="en">Donations work through Streamer.bot with these services: Twitch, Streamlabs, StreamElements and Ko-fi. Russian donation services (DonationAlerts, Donatty, DonatePay) cannot be connected yet, for technical reasons.</span></span></span>, follows, raids and channel-point redemptions: one style and one place to configure.</span></div></div><div class="ben"><b><span class="ru">Два формата на экране</span><span class="en">Two formats on screen</span></b><div class="bd"><span class="ru">Нотч в стиле чёлки MacBook — минималистичный, для самого важного, без лишнего дизайна. iPhone — фановый: обои, погода, время стримера, витрина Instagram и QR-код на Telegram-канал.</span><span class="en">A notch in the style of the MacBook notch: minimal, for what matters most, with no extra decoration. iPhone: more playful, with wallpapers, weather, the streamer’s local time, an Instagram showcase and a QR code for a Telegram channel.</span></div></div><div class="ben"><b><span class="ru">Музыка без вопросов в чат</span><span class="en">Music without chat questions</span></b><div class="bd"><span class="ru">Трек и обложка показываются аккуратно и минималистично, поэтому зрители сами видят, что играет.</span><span class="en">The track and cover appear neatly and minimally, so viewers can see what is playing.</span></div></div></div><div class="card"><h2><span class="ru">С чего начать</span><span class="en">Getting started</span></h2><p class="lead"><span class="ru">Сначала две программы: без Streamer.bot не будет уведомлений, без SMTC Bridge не будет музыки. Потом настройка виджетов. Подробности — в «Справке».</span><span class="en">First two programs: without Streamer.bot there are no alerts, without SMTC Bridge there is no music. Then the widget setup. Details are in Help.</span></p><div class="hl"><p class="note"><span class="ru"><b>Нужен только чат?</b> Ничего подключать не нужно: ни Streamer.bot, ни SMTC Bridge, ни сторонних сервисов и приложений. Всё, что нужно, — ввести свой ник с Twitch во вкладке «Чат», в поле «Канал Twitch».</span><span class="en"><b>Only need the chat?</b> Nothing to connect: no Streamer.bot, no SMTC Bridge, no third-party services or apps. All you need is your Twitch nickname: enter it on the Chat tab, in the “Twitch channel” field.</span></p></div><ol class="how"><li><span class="ru">Установи Streamer.bot и подключи к нему свой Twitch-аккаунт.</span><span class="en">Install Streamer.bot and connect your Twitch account to it.</span></li><li><span class="ru">В Streamer.bot включи WebSocket-сервер: вкладка <b>Servers/Clients</b>, раздел <b>WebSocket Server</b>, галочка <b>Enable</b>, порт <b>8080</b>, нажми <b>Start</b>.</span><span class="en">In Streamer.bot turn on the WebSocket server: the <b>Servers/Clients</b> tab, section <b>WebSocket Server</b>, tick <b>Enable</b>, port <b>8080</b>, click <b>Start</b>.</span></li><li><span class="ru">Установи SMTC Bridge и запусти его. Он отдаёт музыку по адресу <code>http://127.0.0.1:5000/now-playing</code>. Скачать: <a href="https://github.com/nuttylmao/smtc-bridge/releases" target="_blank" rel="noopener">github.com/nuttylmao/smtc-bridge/releases</a>.</span><span class="en">Install SMTC Bridge and start it. It serves music at <code>http://127.0.0.1:5000/now-playing</code>. Download: <a href="https://github.com/nuttylmao/smtc-bridge/releases" target="_blank" rel="noopener">github.com/nuttylmao/smtc-bridge/releases</a>.</span></li><li><span class="ru">На вкладке «Подключения» проверь оба адреса и выбери папку «stream-overlay-data», потом нажми «Сохранить».</span><span class="en">On the Connections tab check both addresses, choose the “stream-overlay-data” folder and press Save.</span></li><li><span class="ru">В OBS добавь источники «Браузер» для <code>iphone.html</code>, <code>notch.html</code> и <code>chat.html</code>. Путь вставляется через «Обзор», подробно — во вкладке «Справка», пункт 2.</span><span class="en">In OBS add “Browser” sources for <code>iphone.html</code>, <code>notch.html</code> and <code>chat.html</code>. Paste the path from “Browse”, details on the Help tab, item 2.</span></li><li><span class="ru">На вкладке «Диагностика» обе строки — про Streamer.bot и про музыку — должны стать зелёными.</span><span class="en">On the Diagnostics tab both lines, for Streamer.bot and for music, should turn green.</span></li></ol></div><details class="disc"><summary><span class="ru">Дисклеймер</span><span class="en">Disclaimer</span></summary><p class="note"><span class="ru">Весь интерфейс виджетов сгенерирован. Любое сходство с реальным iOS-софтом, который может быть защищён патентом или авторским правом, — случайно.</span><span class="en">The whole widget interface was generated. Any resemblance to real iOS software that may be protected by a patent or copyright is accidental.</span></p></details></section><section class="tab" id="t-notch"><div class="card"><h2><span class="ru">Экран</span><span class="en">Screen</span></h2><div class="f"><div class="lbl"><b><span class="ru">Разрешение экрана</span><span class="en">Screen resolution</span></b><span class="d"><span class="ru">Масштаб подставится сам, поле ниже можно поправить.</span><span class="en">The scale is set automatically. You can fine-tune it below.</span></span></div><select id="res"><option value="1" data-ru="1920×1080 (Full HD)" data-en="1920×1080 (Full HD)">1920×1080 (Full HD)</option><option value="1.33" data-ru="2560×1440 (2K)" data-en="2560×1440 (2K)">2560×1440 (2K)</option><option value="2" data-ru="3840×2160 (4K)" data-en="3840×2160 (4K)">3840×2160 (4K)</option><option value="custom" data-ru="Другое" data-en="Custom">Другое</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Масштаб нотча</span><span class="en">Notch scale</span></b><span class="d"><span class="ru">Full HD — 1, 2K — 1.33, 4K — около 2.</span><span class="en">Full HD — 1, 2K — 1.33, 4K — about 2.</span></span></div><input type="number" step="0.01" data-key="notchScale" data-type="num" min="0.5" max="3"></div><div class="f"><div class="lbl"><b><span class="ru">Отступ сверху</span><span class="en">Top offset</span></b><span class="d"><span class="ru">В пикселях.</span><span class="en">In pixels.</span></span></div><input type="number" step="1" data-key="notchTopOffset" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Вид нотча</span><span class="en">Notch style</span></b><span class="d"><span class="ru">Нотч — как сейчас, прилеплен к верхнему краю. Динамик-айленд — отдельная чёрная пилюля, отступает от края.</span><span class="en">Notch — as now, attached to the top edge. Dynamic Island — a separate black pill, set away from the edge.</span></span></div><select data-key="notchStyle"><option value="notch" data-ru="Нотч" data-en="Notch">Нотч</option><option value="island" data-ru="Динамик-айленд" data-en="Dynamic Island">Динамик-айленд</option></select></div><div data-whenis="island" data-whenkey="notchStyle" style="display:none"><div class="f"><div class="lbl"><b><span class="ru">Оповещения вверх</span><span class="en">Alerts upward</span></b><span class="d"><span class="ru">Работает с айлендом. Включи, если айленд опущен вниз и уведомления должны расти вверх.</span><span class="en">Works with the island. Turn on if the island is low on the screen and alerts should grow upward.</span></span></div><select data-key="notchAlert"><option value="down" data-ru="Вниз" data-en="Down">Вниз</option><option value="up" data-ru="Вверх" data-en="Up">Вверх</option></select></div></div><div class="f"><div class="lbl"><b><span class="ru">Показывать музыку</span><span class="en">Show music</span></b><span class="d"><span class="ru">Выключи, если музыку уже показывает другой виджет, чтобы не было дублирования. Оповещения остаются.</span><span class="en">Turn off if another widget already shows music, to avoid duplicates. Alerts stay.</span></span></div><label class="sw"><input type="checkbox" data-key="notchMusicOn"><i></i></label></div><div class="f"><div class="lbl"><b><span class="ru">Режим ожидания</span><span class="en">Standby mode</span></b><span class="d"><span class="ru">Если нет музыки и оповещений дольше заданного времени, нотч или айленд сворачивается.</span><span class="en">If there is no music and no alerts for the set time, the notch or island collapses.</span></span></div><label class="sw"><input type="checkbox" data-key="notchIdle"><i></i></label></div><div data-when="notchIdle" style="display:none"><div class="f"><div class="lbl"><b><span class="ru">Через сколько сворачиваться</span><span class="en">Collapse after</span></b><span class="d"><span class="ru">В секундах без музыки и оповещений.</span><span class="en">In seconds without music and alerts.</span></span></div><input type="number" step="1" data-key="notchIdleSec" data-type="num" min="5" max="3600"></div><div class="f"><div class="lbl"><b><span class="ru">Стиль режима ожидания</span><span class="en">Standby style</span></b><span class="d"><span class="ru">Вполовину — ширина уменьшается вдвое. Ультра компакт — маленькая чёрная пилюля, стекло с прогрессом сжимается вместе с ней. Затухание — панель бледнеет.</span><span class="en">Half — width halves. Ultra compact — a small black pill; the progress glass shrinks with it. Fade — the panel dims.</span></span></div><select data-key="notchIdleStyle"><option value="half" data-ru="Вполовину" data-en="Half">Вполовину</option><option value="minimal" data-ru="Ультра компакт" data-en="Ultra compact">Ультра компакт</option><option value="fade" data-ru="Затухание" data-en="Fade">Затухание</option></select></div></div><div data-when="notchIdle" style="display:none"><div class="f"><div class="lbl"><b><span class="ru">Скрывать нотч/айленд</span><span class="en">Hide notch/island</span></b><span class="d"><span class="ru">Через заданное время в режиме ожидания нотч или айленд уезжает за край экрана (верхний) или сжимается в себя (опущенный).</span><span class="en">After the set time in standby the notch or island slides off the edge (top) or shrinks into itself (lowered).</span></span></div><label class="sw"><input type="checkbox" data-key="notchHide"><i></i></label></div></div><div data-when="notchHide" style="display:none"><div class="f"><div class="lbl"><b><span class="ru">Через сколько скрывать</span><span class="en">Hide after</span></b><span class="d"><span class="ru">В секундах в режиме ожидания, до скрытия.</span><span class="en">In seconds in standby, before hiding.</span></span></div><input type="number" step="1" data-key="notchHideSec" data-type="num" min="10" max="3600"></div></div><div class="f"><div class="lbl"><b><span class="ru">Справа во время музыки</span><span class="en">Right side while music plays</span></b><span class="d"><span class="ru">Эквалайзер или число зрителей. Во время уведомлений зрители показываются всегда.</span><span class="en">Equalizer or viewer count. During alerts the viewer count always shows.</span></span></div><select data-key="notchMusicRight"><option value="eq" data-ru="Эквалайзер" data-en="Equalizer">Эквалайзер</option><option value="viewers" data-ru="Число зрителей" data-en="Viewer count">Число зрителей</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Зрители в раскрытой панели</span><span class="en">Viewers in the expanded panel</span></b><span class="d"><span class="ru">Число зрителей в верхней строке при уведомлении.</span><span class="en">Viewer count in the top row during alerts.</span></span></div><label class="sw"><input type="checkbox" data-key="notchShowViewers"><i></i></label></div><div class="f"><div class="lbl"><b><span class="ru">Telegram в нотче</span><span class="en">Telegram in the notch</span></b><span class="d"><span class="ru">Выключи, если QR-код Telegram в нотче не нужен. Команда !tg тогда тоже не работает.</span><span class="en">Turn off if you do not want the Telegram QR in the notch. The !tg command then stops working too.</span></span></div><label class="sw"><input type="checkbox" data-key="notchTelegramOn"><i></i></label></div></div><div class="card"><h2><span class="ru">Подсветка уведомлений</span><span class="en">Alert glow</span></h2><p class="note"><span class="ru">Для каждого типа оповещения своя подсветка: включить или выключить и выбрать цвет.</span><span class="en">Each alert type has its own glow: on or off, and its colour.</span></p><div id="ngRows"></div></div><div class="card"><h2><span class="ru">Уведомления</span><span class="en">Alerts</span></h2><div class="f"><div class="lbl"><b><span class="ru">Сколько секунд висит уведомление</span><span class="en">How long an alert stays (seconds)</span></b><span class="d"><span class="ru">Общее для нотча и iPhone.</span><span class="en">Shared by Notch and iPhone.</span></span></div><input type="number" step="0.5" data-key="notificationSeconds" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Сколько минут хранить историю</span><span class="en">History length (minutes)</span></b><span class="d"><span class="ru">Старые уведомления остаются в стопке.</span><span class="en">Older alerts stay in the stack.</span></span></div><input type="number" step="1" data-key="historyMinutes" data-type="num"></div></div><div class="card"><h2><span class="ru">Telegram</span><span class="en">Telegram</span></h2><p class="note"><span class="ru">Ссылка на канал и плашка в нотче. Команда и время показа ниже.</span><span class="en">Channel link and the notch plate. Command and display time below.</span></p><div class="f"><div class="lbl"><b><span class="ru">Ссылка на Telegram-канал</span><span class="en">Telegram channel link</span></b><span class="d"><span class="ru">Например https://t.me/твой_канал. По ней создаётся QR в нотче и iPhone.</span><span class="en">E.g. https://t.me/your_channel. Used to build the QR in Notch and iPhone.</span></span></div><input type="text" data-key="telegramLink" data-type="text" data-ph-ru="https://t.me/..." data-ph-en="https://t.me/..."></div><div class="f"><div class="lbl"><b><span class="ru">Название канала в нотче</span><span class="en">Channel name in notch</span></b><span class="d"><span class="ru">Показывается в плашке рядом с QR.</span><span class="en">Shown in the plate next to the QR.</span></span></div><input type="text" data-key="telegramName" data-type="text" data-ph-ru="RENOUNCED" data-ph-en="RENOUNCED"></div><div class="f"><div class="lbl"><b><span class="ru">Подписчики</span><span class="en">Subscribers</span></b><span class="d"><span class="ru">Вводи вручную: Telegram не отдаёт счётчик без бота.</span><span class="en">Enter manually: Telegram does not give the count without a bot.</span></span></div><input type="text" data-key="telegramSubs" data-type="text" data-ph-ru="43" data-ph-en="43"></div><div class="f"><div class="lbl"><b><span class="ru">Описание канала</span><span class="en">Channel description</span></b><span class="d"><span class="ru">Необязательно. Одна-две строки.</span><span class="en">Optional. One or two lines.</span></span></div><input type="text" data-key="telegramDesc" data-type="text" data-ph-ru="twitch.tv/..." data-ph-en="twitch.tv/..."></div><div class="f"><div class="lbl"><b><span class="ru">Цвет стекла плашки</span><span class="en">Glass tint</span></b><span class="d"><span class="ru">Окрашивает плашку в нотче, QR остаётся белым.</span><span class="en">Tints the notch plate, the QR stays white.</span></span></div><input type="color" data-key="telegramTint" data-type="color" class="colin"></div><div class="f"><div class="lbl"><b><span class="ru">Команда в чате</span><span class="en">Chat command</span></b><span class="d"><span class="ru">Зрители пишут её, и показывается QR. Общая с iPhone.</span><span class="en">Viewers type it and the QR appears. Shared with iPhone.</span></span></div><input type="text" data-key="tgCommand" data-type="text" data-ph-ru="!tg" data-ph-en="!tg"></div><div class="f"><div class="lbl"><b><span class="ru">Сколько секунд держать QR</span><span class="en">How long the QR stays (seconds)</span></b><span class="d"><span class="ru">Общее с iPhone.</span><span class="en">Shared with iPhone.</span></span></div><input type="number" step="0.5" data-key="tgSeconds" data-type="num"></div></div></section><section class="tab" id="t-phone"><details class="card wallbox" open><summary><span class="ru">Свои обои</span><span class="en">Your wallpapers</span></summary><div class="wdrop-wrap"><div class="wdrop" id="dropWall" role="button" tabindex="0"><div class="wdrop-empty" id="wallEmpty"><span class="ru">Перетащи картинку сюда или нажми</span><span class="en">Drop a picture here or click</span><small><span class="ru">1125 × 2106 px, вертикальная</span><span class="en">1125 × 2106 px, portrait</span></small></div><img id="wallPrev" alt="" hidden></div><input type="file" id="fileWall" accept="image/*" hidden></div><p class="note"><span class="ru">Картинка сохранится в размере 1125 × 2106 px и обрежется под экран телефона: квадрат обрежется по бокам, как показано в окошке. Переименовывать файл не нужно. Номер присвоится сам: твои обои идут после трёх стоковых — 4, 5, 6…</span><span class="en">The picture is saved at 1125 × 2106 px and cropped to the phone screen: a square is cropped on the sides, as the box shows. No need to rename the file. The number is assigned automatically: your wallpapers follow the three built-in ones — 4, 5, 6…</span></p><div class="btns"><button type="button" id="scanWalls"><span class="ru">Обновить список</span><span class="en">Refresh list</span></button></div><p class="note" id="scanMsg"></p><input type="hidden" data-key="wallDefault" value=""><div id="wallDefBox" class="wdbox"></div><div class="f"><div class="lbl"><b><span class="ru">Стиль обоев</span><span class="en">Wallpaper style</span></b><span class="d"><span class="ru">Белые, тёмные или цветные — три встроенных варианта.</span><span class="en">White, dark or colour — three built-in options.</span></span></div><select data-key="wallStyle"><option value="pearl" data-ru="Белые" data-en="White">Белые</option><option value="mono" data-ru="Тёмные" data-en="Dark">Тёмные</option><option value="heat" data-ru="Цветные" data-en="Colour">Цветные</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Кто меняет обои</span><span class="en">Who can change the wallpaper</span></b><span class="d"><span class="ru">Команда смены обоев — в «Команды в чате».</span><span class="en">The wallpaper command is in “Chat commands”.</span></span></div><select data-key="wallWho"><option value="subs" data-ru="Только подписчики" data-en="Subscribers only">Только подписчики</option><option value="all" data-ru="Все зрители" data-en="All viewers">Все зрители</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Один зритель меняет обои не чаще раза в</span><span class="en">One viewer changes the wallpaper at most once every</span></b><span class="d"><span class="ru">Защита от спама одним человеком.</span><span class="en">Stops one person from spamming changes.</span></span></div><div class="withu"><input type="number" step="1" data-key="wallSubscriberMinutes" data-type="num" min="0"><span class="unit"><span class="ru">минут</span><span class="en">minutes</span></span></div></div><div class="f"><div class="lbl"><b><span class="ru">Все зрители вместе меняют обои не чаще раза в</span><span class="en">All viewers together change the wallpaper at most once every</span></b><span class="d"><span class="ru">Общий лимит на все смены, кто бы ни менял.</span><span class="en">One shared limit for all changes, whoever makes them.</span></span></div><div class="withu"><input type="number" step="1" data-key="wallGlobalMinutes" data-type="num" min="0"><span class="unit"><span class="ru">минут</span><span class="en">minutes</span></span></div></div><div class="f"><div class="lbl"><b><span class="ru">Сколько секунд видно новые обои</span><span class="en">How long new wallpaper stays (seconds)</span></b><span class="d"><span class="ru">Столько секунд после смены обоев телефон держится на экране без уведомлений, чтобы зритель успел рассмотреть картинку. Потом он сворачивается в компактный режим.</span><span class="en">For this many seconds after a change the phone stays on screen without notifications so viewers can look at the new wallpaper. Then it shrinks to the compact mode.</span></span></div><input type="number" step="0.1" data-key="wallShowSeconds" data-type="num" min="0"></div></details><div class="card"><h2><span class="ru">Экран</span><span class="en">Screen</span></h2><div class="f"><div class="lbl"><b><span class="ru">Масштаб телефона</span><span class="en">Phone scale</span></b><span class="d"><span class="ru">Full HD — 1, 2K — 1.33, 4K — около 2.</span><span class="en">Full HD — 1, 2K — 1.33, 4K — about 2.</span></span></div><input type="number" step="0.01" data-key="scale" data-type="num" min="0.5" max="3"></div><div class="f"><div class="lbl"><b><span class="ru">Цвет корпуса</span><span class="en">Frame color</span></b><span class="d"><span class="ru">Цвет алюминиевой рамки. Чёрное стекло вокруг экрана остаётся всегда.</span><span class="en">Aluminum frame colour. The black glass around the screen always stays.</span></span></div><select data-key="phoneColor"><option value="titanium" data-ru="Натуральный титан" data-en="Natural titanium">Натуральный титан</option><option value="silver" data-ru="Серебристый" data-en="Silver">Серебристый</option><option value="space" data-ru="Тёмно-серый" data-en="Space gray">Тёмно-серый</option><option value="black" data-ru="Чёрный" data-en="Black">Чёрный</option><option value="white" data-ru="Белый" data-en="White">Белый</option><option value="gold" data-ru="Золотой" data-en="Gold">Золотой</option><option value="blue" data-ru="Синий" data-en="Blue">Синий</option><option value="green" data-ru="Зелёный" data-en="Green">Зелёный</option><option value="pink" data-ru="Розовый" data-en="Pink">Розовый</option><option value="burgundy" data-ru="Бордовый" data-en="Burgundy">Бордовый</option><option value="orange" data-ru="Оранжевый" data-en="Orange">Оранжевый</option><option value="glacier" data-ru="Ледник" data-en="Glacier">Ледник</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Часы: светлые или тёмные</span><span class="en">Clock: light or dark</span></b><span class="d"><span class="ru">Авто — тёмные часы на светлых обоях и наоборот.</span><span class="en">Auto — dark clock on light wallpapers and vice versa.</span></span></div><select data-key="clockTheme"><option value="auto" data-ru="Авто по обоям" data-en="Auto from wallpaper">Авто по обоям</option><option value="light" data-ru="Светлые" data-en="Light">Светлые</option><option value="dark" data-ru="Тёмные" data-en="Dark">Тёмные</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Скорость бегущей строки</span><span class="en">Marquee speed</span></b><span class="d"><span class="ru">Одна настройка для iPhone и нотча. 1 — как сейчас, больше — медленнее.</span><span class="en">One setting for the iPhone and the notch. 1 is as now, higher is slower.</span></span></div><input type="number" step="0.1" data-key="marqSpeed" data-type="num" min="0.5" max="3"></div><div class="f"><div class="lbl"><b><span class="ru">Размер больших часов</span><span class="en">Big clock size</span></b><span class="d"><span class="ru">В пикселях, по умолчанию 50.</span><span class="en">In pixels, default 50.</span></span></div><input type="number" step="1" data-key="clockSize" data-type="num" min="10" max="200"></div><div class="f"><div class="lbl"><b><span class="ru">Толщина часов</span><span class="en">Clock weight</span></b><span class="d"><span class="ru">100 — тонкие, 900 — жирные.</span><span class="en">100 — thin, 900 — bold.</span></span></div><input type="number" step="100" data-key="clockWeight" data-type="num" min="100" max="900"></div><div class="f"><div class="lbl"><b><span class="ru">Лёгкое движение обоев</span><span class="en">Subtle wallpaper motion</span></b><span class="d"><span class="ru">Обои немного смещаются при выезде телефона.</span><span class="en">The wallpaper shifts slightly when the phone slides up.</span></span></div><label class="sw"><input type="checkbox" data-key="parallax"><i></i></label></div><div class="f"><div class="lbl"><b><span class="ru">Музыка</span><span class="en">Music</span></b><span class="d"><span class="ru">Остров — компактно, внизу экрана. Карточка занимает больше места на экране, потому что телефон выезжает выше.</span><span class="en">Island — compact, at the bottom of the screen. The card takes more screen space, because the phone slides up higher.</span></span></div><select data-key="playerMode"><option value="island" data-ru="В динамическом острове" data-en="In the Dynamic Island">В динамическом острове</option><option value="card" data-ru="Карточкой" data-en="As a card">Карточкой</option></select></div></div><div class="card"><h2><span class="ru">Подсветка уведомлений</span><span class="en">Alert glow</span></h2><p class="note"><span class="ru">Для каждого типа оповещения своя подсветка: включить или выключить и выбрать цвет.</span><span class="en">Each alert type has its own glow: on or off, and its colour.</span></p><div id="pgRows"></div></div><div class="card"><h2><span class="ru">Тайминги</span><span class="en">Timings</span></h2><div class="f"><div class="lbl"><b><span class="ru">Сколько секунд висит уведомление</span><span class="en">How long an alert stays (seconds)</span></b><span class="d"><span class="ru">Общее с нотчем.</span><span class="en">Shared with Notch.</span></span></div><input type="number" step="0.5" data-key="notificationSeconds" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Через сколько секунд после выезда появляется</span><span class="en">Delay after the slide-up (seconds)</span></b><span class="d"><span class="ru">Задержка, чтобы телефон успел выехать.</span><span class="en">A delay so the phone has time to slide up.</span></span></div><input type="number" step="0.1" data-key="appearDelaySeconds" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Звук уведомления</span><span class="en">Alert sound</span></b><span class="d"><span class="ru">Необязательно: если звуки уже настроены в агрегаторе, они придут оттуда, поле можно не трогать. Хочешь только звук телефона — выключи звуки в агрегаторе, найди нужный звук в интернете, впиши имя файла (например ping.mp3) и положи рядом с виджетом. Тогда все уведомления звучат одинаково.</span><span class="en">Optional: if your aggregator already plays sounds, they come from there, so you can leave this empty. For phone-only sound, turn off the aggregator sounds, find a sound online, enter its file name (e.g. ping.mp3) and put the file next to the widget. Then every alert sounds the same.</span></span></div><input type="text" data-key="soundFile" data-type="text" data-ph-ru="ping.mp3" data-ph-en="ping.mp3"></div><div class="f"><div class="lbl"><b><span class="ru">Когда играет звук</span><span class="en">When the sound plays</span></b></div><select data-key="soundTiming"><option value="after" data-ru="При появлении уведомления" data-en="When the alert appears">При появлении уведомления</option><option value="before" data-ru="Когда телефон начинает выезжать" data-en="When the phone starts sliding up">Когда телефон начинает выезжать</option></select></div></div><div class="card"><h2><span class="ru">Погода и время</span><span class="en">Weather and time</span></h2><div class="f"><div class="lbl"><b><span class="ru">Город или координаты</span><span class="en">City or coordinates</span></b><span class="d"><span class="ru">Напиши город по-английски или вставь координаты из Google Maps как есть, например 60.17, 24.94. Поле разберёт само.</span><span class="en">Type the city in English, or paste coordinates from Google Maps as they are, e.g. 60.17, 24.94. The field sorts it out.</span></span></div><input type="text" data-key="cityQuery" data-type="text" data-ph-ru="Helsinki" data-ph-en="Helsinki"><div class="cmsg" id="cityMsg"></div><input type="hidden" data-key="city"><input type="hidden" data-key="cityLat" data-type="num"><input type="hidden" data-key="cityLon" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Часовой пояс</span><span class="en">Time zone</span></b><span class="d"><span class="ru">auto — пояс компьютера. Или, например, Europe/Moscow.</span><span class="en">auto — the computer's time zone. Or e.g. Europe/Moscow.</span></span></div><input type="text" data-key="timeZone" data-type="text" data-ph-ru="auto" data-ph-en="auto"></div></div><div class="card"><h2><span class="ru">Команды в чате</span><span class="en">Chat commands</span></h2><p class="note"><span class="ru">Пустое поле команды — функция выключена.</span><span class="en">An empty command field means the feature is off.</span></p><div class="f"><div class="lbl"><b><span class="ru">Команда Instagram-показа</span><span class="en">Instagram showcase command</span></b><span class="d"><span class="ru">Например !insta. Пусто — показа не будет.</span><span class="en">E.g. !insta. Empty — no showcase.</span></span></div><input type="text" data-key="instaCommand" data-type="text" data-ph-ru="!insta" data-ph-en="!insta"></div><div class="f"><div class="lbl"><b><span class="ru">Пауза между показами, минут</span><span class="en">Pause between showcases (minutes)</span></b><span class="d"><span class="ru">Между показами Instagram и Telegram.</span><span class="en">Between Instagram and Telegram showcases.</span></span></div><input type="number" step="1" data-key="showcaseCooldownSeconds" data-type="num" data-mul="60" min="0"></div><div class="f"><div class="lbl"><b><span class="ru">Ссылка на Telegram-канал</span><span class="en">Telegram channel link</span></b><span class="d"><span class="ru">Та же ссылка, что в нотче. QR для iPhone строится из неё.</span><span class="en">Same link as in Notch. The iPhone QR is built from it.</span></span></div><input type="text" data-key="telegramLink" data-type="text" data-ph-ru="https://t.me/..." data-ph-en="https://t.me/..."></div><div class="f"><div class="lbl"><b><span class="ru">Команда Telegram</span><span class="en">Telegram command</span></b><span class="d"><span class="ru">Команда в чате. Ссылка и плашка — на вкладке «Нотч».</span><span class="en">Chat command. Link and plate are on the Notch tab.</span></span></div><input type="text" data-key="tgCommand" data-type="text" data-ph-ru="!tg" data-ph-en="!tg"></div><div class="f"><div class="lbl"><b><span class="ru">Сколько секунд держать QR</span><span class="en">How long the QR stays (seconds)</span></b><span class="d"><span class="ru">Общее с нотчем.</span><span class="en">Shared with Notch.</span></span></div><input type="number" step="0.5" data-key="tgSeconds" data-type="num"></div><div class="f"><div class="lbl"><b><span class="ru">Команда смены обоев</span><span class="en">Wallpaper change command</span></b><span class="d"><span class="ru">!wall — следующие, !wall 2 — по номеру.</span><span class="en">!wall — next one, !wall 2 — by number.</span></span></div><input type="text" data-key="wallCommand" data-type="text" data-ph-ru="!wall" data-ph-en="!wall"></div></div><div class="card"><h2><span class="ru">Instagram</span><span class="en">Instagram</span></h2><p class="note"><span class="ru">Пример: без твоих данных телефон показывает «your_handle» и серые плитки. Подставь свой профиль.</span><span class="en">Placeholder: without your data the phone shows “your_handle” and grey tiles. Enter your profile.</span></p><div class="hintrow"><button type="button" class="hintbtn" id="gridHint" aria-label="Подсказка">?</button><span><span class="ru">Как снять и вставить скриншот сетки</span><span class="en">How to take and add the grid screenshot</span></span></div><div class="drop" id="dropAv" style="margin:8px 0"><span class="ru">Перетащи аватар сюда или нажми: любая картинка, страница сама сделает квадрат</span><span class="en">Drop the avatar here or click: any picture, the page makes a square</span><input type="file" accept="image/*" id="fileAv" hidden></div><div class="drop" id="dropGr" style="margin:8px 0"><span class="ru">Перетащи скриншот сетки сюда или нажми: любой размер, страница сама подгонит</span><span class="en">Drop the grid screenshot here or click: any size, the page fits it</span><input type="file" accept="image/*" id="fileGr" hidden></div><div class="crop" id="cropBox" hidden><div class="ctabs" id="cropTabs"></div><div class="cwrap" id="cwrap"><img id="cropImg" alt=""><div class="cframe" id="cframe"><i class="ch tl" data-h="tl"></i><i class="ch br" data-h="br"></i></div></div><p class="note" id="cropInfo"></p><div class="btns"><button type="button" id="cropSave"><span class="ru">Готово: сохранить скриншоты</span><span class="en">Done: save screenshots</span></button> <button type="button" id="cropReset"><span class="ru">Сбросить рамку</span><span class="en">Reset frame</span></button> <button type="button" id="cropClear"><span class="ru">Убрать все</span><span class="en">Remove all</span></button></div></div><p class="note"><span class="ru">Перетащи один или два скрина. У каждого своя рамка: переключайся между «Верх сетки» и «Продолжение сетки». Второй скрин можно добавить следом, он встанет в «Продолжение сетки». У второго верхний край рамки ставь ниже строки, которая уже есть на первом. Потом нажми «Готово: сохранить скриншоты» — сохранятся только картинки, остальное сохраняется кнопкой «Сохранить» внизу.</span><span class="en">Drop one or two screenshots. Each has its own frame: switch between “Top of grid” and “Continuation”. The second one can be dropped after the first and goes to “Continuation”. On the second one, put the top edge of the frame below the row that already appears on the first. Then press “Done: save screenshots” — only the pictures are saved; everything else is saved with the “Save” button at the bottom.</span></p><div class="hscrim" id="hintScrim"></div><aside class="hint" id="hintPanel" aria-hidden="true"><div class="hhead"><b><span class="ru">Скриншоты сетки: порядок действий</span><span class="en">Grid screenshots: step by step</span></b><button type="button" class="hclose" id="hintClose" aria-label="Закрыть">×</button></div><div class="hstep"><span class="hnum">1</span><div class="hbody"><div class="pair2"><img src="help/grid-a.jpg" alt=""><img src="help/grid-b.jpg" alt=""></div><p><span class="ru">Сделай два скриншота: верх сетки и второй, уже после прокрутки вниз. В кадре только сетка постов. Два нужны, чтобы витрина могла листать: при одном скрине прокрутки не будет.</span><span class="en">Take two screenshots: the top of the grid, and a second one after scrolling further down. Only the post grid should be in the frame. Two are needed so the showcase can scroll: with one screenshot there is no scrolling.</span></p></div></div><div class="hstep"><span class="hnum">2</span><div class="hbody"><div class="pair2"><div class="sfig"><img src="help/grid-a.jpg" alt=""><div class="cframe" style="left:0;top:8%;width:100%;height:80.8%"></div></div><div class="sfig"><img src="help/grid-b.jpg" alt=""><div class="cframe" style="left:0;top:8%;width:100%;height:80.8%"></div></div></div><p><span class="ru">Перетащи оба скрина в поле «Скриншот сетки». У каждого появится своя рамка. У второго верхний край ставь ниже строки, которая повторяется с первым скриншотом.</span><span class="en">Drag both screenshots into the “Grid screenshot” box. Each gets its own frame. On the second one, put the top edge below the row that repeats from the first screenshot.</span></p></div></div><div class="hstep"><span class="hnum">3</span><div class="hbody"><img src="help/grid-stitched.jpg" alt=""><p><span class="ru">Проверь обе рамки и нажми «Готово: сохранить скриншоты». Итог — два скрина один под другим.</span><span class="en">Check both frames and press “Done: save screenshots”. The result: the two screenshots one below the other.</span></p></div></div><div class="hstep"><span class="hnum">4</span><div class="hbody"><p><span class="ru">Когда всё готово, нажми «Сохранить» внизу страницы: он запишет общий файл настроек, и витрина пойдёт в OBS. Пока можно спокойно править остальное, скриншоты уже сохранены.</span><span class="en">When everything is ready, press “Save” at the bottom of the page: it writes the general settings file, and the showcase goes to OBS. Until then you can keep editing: the screenshots are already saved.</span></p></div></div></aside><p class="note" id="instaMsg"></p><div class="f"><div class="lbl"><b><span class="ru">Instagram-витрина</span><span class="en">Instagram showcase</span></b><span class="d"><span class="ru">Выключена по умолчанию. Включи, когда добавил свой аккаунт и фото (инструкция — во вкладке «Справка»).</span><span class="en">Off by default. Turn it on once your account and photos are added (guide on the Help tab).</span></span></div><label class="sw"><input type="checkbox" data-key="instaEnabled"><i></i></label></div><div class="f"><div class="lbl"><b><span class="ru">Скорость прокрутки ленты</span><span class="en">Scroll speed</span></b><span class="d"><span class="ru">px в секунду: меньше — медленнее.</span><span class="en">px per second: lower is slower.</span></span></div><input type="number" step="110" data-key="instaScrollSpeed" data-type="num" min="40" max="300"></div><div class="f"><div class="lbl"><b><span class="ru">Публикаций</span><span class="en">Posts</span></b><span class="d"><span class="ru">Число в профиле, например 1 024.</span><span class="en">Number shown in the profile, e.g. 1,024.</span></span></div><input type="text" data-key="instaPostCount" data-type="text" data-ph-ru="0" data-ph-en="0"></div><div class="f"><div class="lbl"><b><span class="ru">Подписчиков</span><span class="en">Followers</span></b><span class="d"><span class="ru">Например 12.4K — как в Instagram.</span><span class="en">e.g. 12.4K, the way Instagram shows it.</span></span></div><input type="text" data-key="instaFollowers" data-type="text" data-ph-ru="0" data-ph-en="0"></div><div class="f"><div class="lbl"><b><span class="ru">Подписок</span><span class="en">Following</span></b></div><input type="text" data-key="instaFollowing" data-type="text" data-ph-ru="0" data-ph-en="0"></div><div class="f"><div class="lbl"><b><span class="ru">Ник</span><span class="en">Handle</span></b></div><input type="text" data-key="instaHandle" data-type="text" data-ph-ru="your_handle" data-ph-en="your_handle"></div><div class="f"><div class="lbl"><b><span class="ru">Имя</span><span class="en">Name</span></b></div><input type="text" data-key="instaName" data-type="text" data-ph-ru="Your name" data-ph-en="Your name"></div><div class="f"><div class="lbl"><b><span class="ru">Описание</span><span class="en">Bio</span></b><span class="d"><span class="ru">Каждая строка — отдельная строка описания.</span><span class="en">Each line becomes a line of the bio.</span></span></div><textarea data-key="instaBio" data-type="text" data-ph-ru="Your bio goes here" data-ph-en="Your bio goes here"></textarea></div><div class="f"><div class="lbl"><b><span class="ru">Аватар</span><span class="en">Avatar</span></b><span class="d"><span class="ru">Имя файла в «stream-overlay-data/instagram», например avatar.jpg.</span><span class="en">File name in “stream-overlay-data/instagram”, e.g. avatar.jpg.</span></span></div><input type="text" data-key="instaAvatar" data-type="text" data-ph-ru="avatar.jpg" data-ph-en="avatar.jpg"></div><div class="f"><div class="lbl"><b><span class="ru">Скриншот сетки</span><span class="en">Grid screenshot</span></b><span class="d"><span class="ru">Файл склеенной сетки из «stream-overlay-data/instagram». Заполняется сам, когда нажимаешь «Готово» под скриншотами.</span><span class="en">The stitched grid file in “stream-overlay-data/instagram”. Filled in automatically when you press “Done” under the screenshots.</span></span></div><input type="text" data-key="instaGrid" data-type="text" data-ph-ru="grid.jpg" data-ph-en="grid.jpg"></div><p class="note"><span class="ru">Обновление: когда захочешь свежую сетку, просто бросаешь новый скриншот. Это не автоматически, но ты сам решаешь, когда обновить. Витрина не привязана к твоему аккаунту: она собирается как пазл из скриншотов. В будущем, возможно, появится более простой вариант — обычный вход в свой профиль.</span><span class="en">Updating: when you want a fresh grid, just drop in a new screenshot. It is not automatic, but you decide when to update. The showcase is not linked to your account: it is assembled like a puzzle from screenshots. A simpler option, signing in to your own profile, may appear in the future.</span></p></div></section><section class="tab" id="t-chat"><div class="cstick"><div class="card"><h2><span class="ru">Превью</span><span class="en">Preview</span></h2><p class="note"><span class="ru">Так выглядит чат в OBS. Меняй поля ниже, превью обновляется сразу. В OBS: источник «Браузер», адрес file:///…/chat.html (OBS 33.0.0 и новее), размер 1920×1080. Подробно — во вкладке «Справка».</span><span class="en">This is how the chat looks in OBS. Change the fields below and the preview updates instantly. In OBS: “Browser” source, address file:///…/chat.html (OBS 33.0.0 and newer), size 1920×1080. Details on the Help tab.</span></p><div class="cprev"><iframe id="fC" title="Chat preview"></iframe></div><div class="cstyle"><div class="cs-head"><b><span class="ru">Стиль чата</span><span class="en">Chat style</span></b></div><input type="range" class="srange" min="0" max="2" step="1" data-key="chatStyle" data-type="style" aria-label="Стиль чата"><div class="sopts"><div class="sop" data-si="0"><b><span class="ru">Выровнять слева</span><span class="en">Align left</span></b><span class="d"><span class="ru">Все облачка слева.</span><span class="en">All bubbles on the left.</span></span></div><div class="sop" data-si="1"><b><span class="ru">Выровнять справа</span><span class="en">Align right</span></b><span class="d"><span class="ru">Все облачка справа.</span><span class="en">All bubbles on the right.</span></span></div><div class="sop" data-si="2"><b><span class="ru">Переписка</span><span class="en">Conversation</span></b><span class="d"><span class="ru">Каждый новый собеседник — по другую сторону, как в мессенджере.</span><span class="en">Each new speaker switches sides, like in a messenger.</span></span></div></div></div></div></div><div class="card"><h2><span class="ru">Канал</span><span class="en">Channel</span></h2><div class="f"><div class="lbl"><b><span class="ru">Канал Twitch</span><span class="en">Twitch channel</span></b><span class="d"><span class="ru">Ник канала без @. Пусто — чат показывает демо-сообщения.</span><span class="en">Channel nick without @. Empty — the chat shows demo messages.</span></span></div><input type="text" data-key="chatChannel" data-type="text" data-ph-ru="например, mychannel" data-ph-en="e.g. mychannel"></div><div class="f"><div class="lbl"><b><span class="ru">Сколько сообщений на экране</span><span class="en">Messages on screen</span></b><span class="d"><span class="ru">Старые уезжают вверх.</span><span class="en">Older ones move up and out.</span></span></div><input type="number" step="1" data-key="chatMax" data-type="num" min="1" max="30"></div><div class="f"><div class="lbl"><b><span class="ru">Игнорировать ботов</span><span class="en">Ignore bots</span></b><span class="d"><span class="ru">Ники через запятую. Их сообщения не показываются.</span><span class="en">Nicks separated by commas. Their messages are hidden.</span></span></div><input type="text" data-key="chatIgnore" data-type="text" data-ph-ru="nightbot,streamelements" data-ph-en="nightbot,streamelements"></div><div class="f"><div class="lbl"><b><span class="ru">Показывать «!!!»</span><span class="en">Show “!!!”</span></b><span class="d"><span class="ru">Озвучка через JeetBot работает по «!!!» в начале сообщения. Выключено: «!!!» убирается из облачка, чтобы не мешать чтению.</span><span class="en">Voice-over via JeetBot works by “!!!” at the start of a message. Off: “!!!” is removed from the bubble so it does not get in the way of reading.</span></span></div><label class="sw"><input type="checkbox" data-key="chatTrigger"><i></i></label></div></div><div class="card"><h2><span class="ru">Облачко</span><span class="en">Bubble</span></h2><div class="f"><div class="lbl"><b><span class="ru">Ширина облачка</span><span class="en">Bubble width</span></b><span class="d"><span class="ru">Максимальная ширина одного облачка. Длинные сообщения переносятся на новую строку.</span><span class="en">Maximum width of one bubble. Long messages wrap to a new line.</span></span></div><input type="number" step="1" data-key="chatWidth" data-type="num" min="150" max="900"></div><div class="f"><div class="lbl"><b><span class="ru">Ширина блока чата</span><span class="en">Chat block width</span></b><span class="d"><span class="ru">Ширина всего блока с сообщениями в пикселях экрана 1920×1080. Блок ставится по центру. Левые сообщения у левого края блока, правые у правого. Чтобы чат стал крупнее, увеличь ширину блока и масштаб текста.</span><span class="en">Width of the whole message block in pixels of a 1920×1080 screen. The block is centred. Left messages sit at the block’s left edge, right ones at its right edge. To make the chat bigger, increase the block width and the text scale.</span></span></div><input type="number" step="10" data-key="chatBlockWidth" data-type="num" min="200" max="1920"></div><div class="f"><div class="lbl"><b><span class="ru">Размер всего чата</span><span class="en">Size of the whole chat</span></b><span class="d"><span class="ru">Меняет всё сразу: текст, облачка, аватарки и отступы. 1 — базовый размер.</span><span class="en">Changes everything at once: text, bubbles, avatars and spacing. 1 — base size.</span></span></div><input type="number" step="0.05" data-key="chatSize" data-type="num" min="0.5" max="2"></div><div class="f"><div class="lbl"><b><span class="ru">Строк в одном сообщении</span><span class="en">Lines per message</span></b><span class="d"><span class="ru">Длинные сообщения обрезаются.</span><span class="en">Long messages are cut.</span></span></div><input type="number" step="1" data-key="chatLines" data-type="num" min="1" max="12"></div><div class="f"><div class="lbl"><b><span class="ru">Притемнение</span><span class="en">Darkness</span></b><span class="d"><span class="ru">0 — стекло почти прозрачное, 1 — почти непрозрачное.</span><span class="en">0 — glass almost clear, 1 — almost opaque.</span></span></div><input type="number" step="0.01" data-key="chatTint" data-type="num" min="0" max="1"></div><div class="f"><div class="lbl"><b><span class="ru">Форма облачка</span><span class="en">Bubble shape</span></b><span class="d"><span class="ru">Пилюля — полностью круглое. Уголок — как сейчас.</span><span class="en">Pill — fully round. Corner — as now.</span></span></div><select data-key="chatBubbleShape"><option value="corner" data-ru="Уголок" data-en="Corner">Уголок</option><option value="pill" data-ru="Пилюля" data-en="Pill">Пилюля</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Цвет облачка</span><span class="en">Bubble colour</span></b><span class="d"><span class="ru">Цвет затемнения стекла.</span><span class="en">Tint colour of the glass.</span></span></div><input type="color" data-key="chatBubbleColor" data-type="color" class="colin"></div></div><div class="card"><h2><span class="ru">Роли и подписчики</span><span class="en">Roles and subscribers</span></h2><div class="f"><div class="lbl"><b><span class="ru">Модератор — цвет</span><span class="en">Moderator colour</span></b><span class="d"><span class="ru">Свечение и обводка облачка.</span><span class="en">Glow and rim of the bubble.</span></span></div><input type="color" data-key="chatModColor" data-type="color" class="colin"></div><div class="f"><div class="lbl"><b><span class="ru">VIP — цвет</span><span class="en">VIP colour</span></b><span class="d"><span class="ru">Свечение и обводка облачка.</span><span class="en">Glow and rim of the bubble.</span></span></div><input type="color" data-key="chatVipColor" data-type="color" class="colin"></div><div class="f"><div class="lbl"><b><span class="ru">Выделено за баллы — цвет</span><span class="en">Highlighted (points) colour</span></b><span class="d"><span class="ru">Подкрашивает стекло такого сообщения.</span><span class="en">Tints the glass of such a message.</span></span></div><input type="color" data-key="chatHlColor" data-type="color" class="colin"></div><div class="f"><div class="lbl"><b><span class="ru">Подписчики</span><span class="en">Subscribers</span></b><span class="d"><span class="ru">Как отмечать подписчиков.</span><span class="en">How to mark subscribers.</span></span></div><select data-key="chatSubs"><option value="dot" data-ru="Точка у аватарки" data-en="Dot on avatar">Точка у аватарки</option><option value="name" data-ru="Точка у ника" data-en="Dot by name">Точка у ника</option><option value="both" data-ru="Оба" data-en="Both">Оба</option><option value="ring" data-ru="Кольцо у аватарки" data-en="Ring on avatar">Кольцо у аватарки</option><option value="off" data-ru="Выключено" data-en="Off">Выключено</option></select></div><div class="f"><div class="lbl"><b><span class="ru">Цвет подписчиков</span><span class="en">Subscriber colour</span></b><span class="d"><span class="ru">Кольцо или свечение у аватарки.</span><span class="en">Ring or glow on the avatar.</span></span></div><input type="color" data-key="chatSubColor" data-type="color" class="colin"></div></div><div class="card"><h2><span class="ru">Время показа</span><span class="en">Display time</span></h2><div class="f"><div class="lbl"><b><span class="ru">Сколько висит сообщение</span><span class="en">How long a message stays</span></b><span class="d"><span class="ru">«auto» — чем длиннее текст, тем дольше висит, в пределах минимума и максимума ниже. Число — все сообщения висят одинаково (0 — не скрывать).</span><span class="en">“auto”: the longer the text, the longer it stays, within the minimum and maximum below. A number — every message stays equally long (0 — never hide).</span></span></div><input type="text" data-key="chatLife" data-type="text" data-ph-ru="auto" data-ph-en="auto"></div><div class="f"><div class="lbl"><b><span class="ru">Минимум, секунд</span><span class="en">Minimum, seconds</span></b><span class="d"><span class="ru">Короткое сообщение висит не меньше этого времени.</span><span class="en">A short message stays at least this long.</span></span></div><input type="number" step="0.5" data-key="chatLifeMin" data-type="num" min="1" max="60"></div><div class="f"><div class="lbl"><b><span class="ru">Максимум, секунд</span><span class="en">Maximum, seconds</span></b><span class="d"><span class="ru">Длинное сообщение висит не дольше этого времени.</span><span class="en">A long message stays no longer than this.</span></span></div><input type="number" step="0.5" data-key="chatLifeMax" data-type="num" min="1" max="120"></div></div></section><section class="tab" id="t-common"><div class="card"><h2><span class="ru">Ты</span><span class="en">You</span></h2><div class="f"><div class="lbl"><b><span class="ru">Твой ник на Twitch</span><span class="en">Your Twitch nick</span></b><span class="d"><span class="ru">Твой ник даёт тебе тест-команду (по умолчанию !test: тестовые оповещения в виджетах) и убирает кулдауны у !wall (смена обоев). Несколько ников через запятую.</span><span class="en">Your nick gives you the test command (default !test: test alerts in the widgets) and removes the !wall cooldowns (wallpaper change). Several nicks, comma-separated.</span></span></div><input type="text" data-key="ownerNicks" data-type="nick" data-ph-ru="твой_ник" data-ph-en="your_nick"></div><p class="note"><span class="ru">Команды чата по умолчанию: !wall — смена обоев (подписчики, раз в час на человека, общая пауза 5 минут); !tg — QR Telegram в нотче; !insta — витрина Instagram. Названия команд меняются в настройках нотча и iPhone. Пока команда не задана, она не работает.</span><span class="en">Default chat commands: !wall: wallpaper change (subscribers, once an hour per viewer, 5-minute shared pause); !tg: the Telegram QR in the notch; !insta: the Instagram showcase. Command names can be changed in the Notch and iPhone settings. A command with no name set does nothing.</span></p></div><div class="card"><h2><span class="ru">Подключения</span><span class="en">Connections</span></h2><div class="f"><div class="lbl"><b><span class="ru">Адрес Streamer.bot</span><span class="en">Streamer.bot address</span></b><span class="d"><span class="ru">Обычно не меняется. Как включить — в «Справке».</span><span class="en">Usually unchanged. How to enable it — see Help.</span></span></div><input type="text" data-key="streamerBotAddress" data-type="text" data-ph-ru="ws://127.0.0.1:8080/" data-ph-en="ws://127.0.0.1:8080/"></div><div class="f"><div class="lbl"><b><span class="ru">Адрес SMTC Bridge</span><span class="en">SMTC Bridge address</span></b><span class="d"><span class="ru">Источник музыки. Пусто — музыка выключена.</span><span class="en">Music source. Empty — music is off.</span></span></div><input type="text" data-key="musicAddress" data-type="text" data-ph-ru="http://127.0.0.1:5000/now-playing" data-ph-en="http://127.0.0.1:5000/now-playing"></div></div><details class="card wallbox"><summary><span class="ru">Дополнительные параметры</span><span class="en">Additional settings</span></summary><p class="note"><span class="ru">Не обязательно. Это тестовые команды и панель для проверки виджетов. Сами команды ещё не проверялись на стриме.</span><span class="en">Optional. Test commands and a panel for checking the widgets. The commands have not been tested on stream yet.</span></p><div class="f"><div class="lbl"><b><span class="ru">Команда для тестов в чате</span><span class="en">Test command in chat</span></b><span class="d"><span class="ru">Работает только у твоего ника. Пусто — выключено.</span><span class="en">Works only for your nick. Empty — off.</span></span></div><input type="text" data-key="testCommand" data-type="text" data-ph-ru="!test" data-ph-en="!test"></div><div class="f"><div class="lbl"><b><span class="ru">Панель тестовых кнопок в OBS</span><span class="en">Test button panel in OBS</span></b><span class="d"><span class="ru">Не включай на стриме.</span><span class="en">Do not enable on stream.</span></span></div><label class="sw"><input type="checkbox" data-key="testPanel"><i></i></label></div></details></section><section class="tab" id="t-diag"><div class="card"><h2><span class="ru">Проверка подключений</span><span class="en">Connection check</span></h2><p class="note"><span class="ru">Проверяет мост с музыкой и Streamer.bot по сохранённым адресам. Сначала сохрани изменения.</span><span class="en">Checks the music bridge and Streamer.bot at the saved addresses. Save your changes first.</span></p><div class="card">
+    <div class="row"><div class="dot" id="d0"></div><div class="t"><span class="ru">Как открыта страница</span><span class="en">How the page is opened</span></div><div class="d" id="r0">…</div></div>
+    <div class="row"><div class="dot" id="d1"></div><div class="t"><span class="ru">Мост с музыкой (SMTC)</span><span class="en">Music bridge (SMTC)</span></div><div class="d" id="r1">…</div></div>
+    <div class="row"><div class="dot" id="d2"></div><div class="t"><span class="ru">Мост доступен для чёлки</span><span class="en">Bridge is reachable for Notch</span></div><div class="d" id="r2">…</div></div>
+    <div class="row"><div class="dot" id="d3"></div><div class="t"><span class="ru">Сейчас играет трек</span><span class="en">Track playing now</span></div><div class="d" id="r3">…</div></div>
+    <div class="row"><div class="dot" id="d4"></div><div class="t">Streamer.bot (WebSocket)</div><div class="d" id="r4">…</div></div>
+  </div>
+<button id="go" class="pill"><span class="ru">Проверить</span><span class="en">Check</span></button> <button id="clr" class="pill"><span class="ru">Очистить</span><span class="en">Clear</span></button>
+<div class="res" id="out" style="display:none"></div></div></section><section class="tab" id="t-help"><div class="card"><h2><span class="ru">1. Сохранение: важно</span><span class="en">1. Saving: read this first</span></h2><div class="how"><span class="ru">Все настройки живут в файле <b>config.js</b> в папке «stream-overlay-data». Открой «settings.html» в Chrome или Edge.</span><span class="en">All settings live in <b>config.js</b> in the “stream-overlay-data” folder. Open “settings.html” in Chrome or Edge.</span><div class="how"><ol><li><span class="ru">При первом сохранении нажми «Выбрать папку» и выбери «stream-overlay-data». Дальше сохранение в один клик.</span><span class="en">On the first save click “Choose folder” and pick “stream-overlay-data”. After that, saving takes one click.</span></li><li><span class="ru">После любых изменений нажимай «Сохранить» внизу страницы. Без сохранения виджеты в OBS ничего не увидят.</span><span class="en">After any change press “Save” at the bottom of the page. Without saving, the widgets in OBS will not see the change.</span></li><li><span class="ru">Если браузер не даёт писать в папку, страница скачает config.js. Перетащи его в «stream-overlay-data» и замени старый.</span><span class="en">If the browser cannot write to the folder, the page downloads config.js. Drag it into “stream-overlay-data” and replace the old one.</span></li></ol></div></div></div><div class="card"><h2><span class="ru">2. Источники в OBS</span><span class="en">2. OBS sources</span></h2><div class="how"><ol><li><span class="ru">Добавь источник «Браузер».</span><span class="en">Add a “Browser” source.</span></li><li><span class="ru"><b>OBS 33.0.0 и новее:</b> нажми «Обзор», найди нужный файл, скопируй путь и вставь его в адресную строку. Галочку «Локальный файл» убери. Файлы: <code>iphone.html</code>, <code>notch.html</code>, <code>chat.html</code>.</span><span class="en"><b>OBS 33.0.0 and newer:</b> click “Browse”, find the file, copy its path and paste it into the address field. Untick “Local file”. Files: <code>iphone.html</code>, <code>notch.html</code>, <code>chat.html</code>.</span></li><li><span class="ru"><b>OBS 32 и старше:</b> можно отметить «Локальный файл» и выбрать файл.</span><span class="en"><b>OBS 32 and older:</b> you can tick “Local file” and pick the file.</span></li><li><span class="ru">Размер — как у твоего экрана: 1920×1080, 2560×1440 или 3840×2160. Масштаб задай на вкладке «Нотч» или «iPhone».</span><span class="en">Size — match your screen: 1920×1080, 2560×1440 or 3840×2160. Set the scale on the Notch or iPhone tab.</span></li><li><span class="ru">Включи «Обновлять браузер, когда сцена становится активной».</span><span class="en">Enable “Refresh browser when scene becomes active”.</span></li><li><span class="ru">Обрежь источник с iPhone: зажми <b>Alt</b> и двигай нужный угол источника, чтобы обрезать его.</span><span class="en">Crop the iPhone source: hold <b>Alt</b> and drag the corner of the source you want to trim.</span></li></ol></div><div class="warn"><span class="ru">Не режь точно по телефону или нотчу. У телефона есть тень, а у уведомлений включена подсветка. Если их обрезать, обрезка будет видна на светлом фоне. Оставь запас с каждой стороны.</span><span class="en">Do not crop exactly on the phone or the notch. The phone has a shadow and the alerts have a glow. If you cut them off, the cut shows on a light background. Leave some margin on every side.</span></div></div><div class="card"><h2><span class="ru">3. Streamer.bot: WebSocket</span><span class="en">3. Streamer.bot: WebSocket</span></h2><div class="how"><span class="ru">Через него виджеты получают события: подписки, донаты, рейды. Без этого шага уведомлений не будет.</span><span class="en">The widgets receive events (follows, donations, raids) through it. Without this step there will be no alerts.</span><div class="how"><ol><li><span class="ru">Открой Streamer.bot и перейди в настройки сервера: вкладка <b>Servers/Clients</b>, раздел <b>WebSocket Server</b>. Названия могут немного отличаться в версии программы — ищи WebSocket Server.</span><span class="en">Open Streamer.bot and go to the server settings: the <b>Servers/Clients</b> tab, section <b>WebSocket Server</b>. Names may differ slightly between versions — look for WebSocket Server.</span></li><li><span class="ru">Включи сервер галочкой <b>Enable</b>. Порт оставь <b>8080</b>.</span><span class="en">Tick <b>Enable</b>. Keep the port at <b>8080</b>.</span></li><li><span class="ru">Нажми <b>Start</b> (или сохрани и перезапусти, если кнопки нет). В логе должна появиться строка о запуске сервера.</span><span class="en">Click <b>Start</b> (or save and restart if there is no button). The log should show the server starting.</span></li><li><span class="ru">Адрес <code>ws://127.0.0.1:8080/</code> уже стоит на вкладке «Подключения». Если порт другой — впиши свой.</span><span class="en">The address <code>ws://127.0.0.1:8080/</code> is already set on the Connections tab. If your port differs, enter yours.</span></li><li><span class="ru">Проверь на вкладке «Диагностика»: строка про Streamer.bot должна стать зелёной.</span><span class="en">Check on the Diagnostics tab: the Streamer.bot line should turn green.</span></li></ol></div><p class="note"><span class="ru">Не получается подключить WebSocket? На YouTube есть достаточно гайдов о том, как это сделать: ищи «Streamer.bot WebSocket».</span><span class="en">Cannot connect the WebSocket? There are plenty of YouTube guides on how to do it: search “Streamer.bot WebSocket”.</span></p></div></div><div class="card"><h2><span class="ru">4. Музыка и заказ песен</span><span class="en">4. Music and song requests</span></h2><div class="how"><div class="how"><ol><li><span class="ru">Музыка в виджетах: нужен SMTC Bridge. Скачать: <a href="https://github.com/nuttylmao/smtc-bridge/releases" target="_blank" rel="noopener">github.com/nuttylmao/smtc-bridge/releases</a>. Запусти его, и музыка появится в виджетах.</span><span class="en">Music in the widgets needs SMTC Bridge. Download: <a href="https://github.com/nuttylmao/smtc-bridge/releases" target="_blank" rel="noopener">github.com/nuttylmao/smtc-bridge/releases</a>. Start it, and the music appears in the widgets.</span></li></ol></div><p class="note"><span class="ru"><b>Заказ песни за баллы канала.</b> Если название награды содержит слово вроде song, music, трек или песня, виджет показывает заказ как уведомление на телефоне: исполнителя и название трека или ссылку на трек из Spotify и текст, который написал зритель.</span><span class="en"><b>Song requests with channel points.</b> If the reward name contains a word like song, music, трек or песня, the widget shows the request as a phone notification: the artist and track name or a Spotify track link, plus the text the viewer wrote.</span></p><p class="note"><span class="ru">Сам виджет музыку не проигрывает. Заказы обрабатывает Songify, подписка Spotify Premium: сайт songify.rocks, настройка и подключение — на сайте или на YouTube. Важно, чтобы награда доходила до Streamer.bot.</span><span class="en">The widget does not play music itself. Requests are handled by Songify, which needs a Spotify Premium subscription: the site is songify.rocks, setup and connection are on the site or on YouTube. What matters is that the reward reaches Streamer.bot.</span></p></div><div class="card"><h2><span class="ru">5. Telegram и Instagram</span><span class="en">5. Telegram and Instagram</span></h2><div class="how"><ol><li><span class="ru">Ссылка на Telegram-канал вводится на вкладке «Нотч» (продублирована на «iPhone»). QR создаётся сам, поэтому стриму нужен интернет.</span><span class="en">The Telegram channel link is entered on the Notch tab (also on the iPhone tab). The QR is generated automatically, so the stream needs internet.</span></li><li><span class="ru">Instagram: аватар и скриншоты сетки загружай прямо на вкладке «iPhone». Страница сама подгонит рамки и сохранит файлы в «stream-overlay-data/instagram». Копировать вручную ничего не нужно.</span><span class="en">Instagram: upload the avatar and grid screenshots right on the iPhone tab. The page fits the frames itself and saves the files to “stream-overlay-data/instagram”. Nothing to copy by hand.</span></li></ol></div></div><div class="card"><h2><span class="ru">6. Где стоят виджеты в OBS</span><span class="en">6. Where the widgets sit in OBS</span></h2><p class="note"><span class="ru">iPhone по умолчанию стоит в правом нижнем углу. Чтобы перенести его в левый нижний, обрежь источник браузера с айфоном: зажми Alt и двигай нужный угол источника.</span><span class="en">By default the iPhone sits in the bottom-right corner. To move it to the bottom-left, crop the iPhone browser source: hold Alt and drag the corner of the source you need.</span></p><div class="warn"><span class="ru">То же касается нотча: у подсветки уведомлений есть свечение, его тоже нужно оставить в кадре.</span><span class="en">The same applies to the notch: the alert glow must stay inside the frame too.</span></div><p class="note"><span class="ru">Нотч рисуется по центру своего источника. Источник можно поставить в любое место у верхнего края экрана и сдвигать по горизонтали: нотч поедет вместе с ним.</span><span class="en">The notch is drawn centred in its source. The source can go anywhere along the top edge of the screen and be moved sideways; the notch moves with it.</span></p></div><div class="card"><h2><span class="ru">7. Файлы в папке</span><span class="en">7. Files in the folder</span></h2><div class="how"><b>settings.html</b> — <span class="ru">эта страница.</span><span class="en">this page.</span><br><b>notch.html</b> — <span class="ru">нотч для MacBook.</span><span class="en">Notch for MacBook.</span><br><b>iphone.html</b> — <span class="ru">экран iPhone.</span><span class="en">iPhone screen.</span><br><b>chat.html</b> — <span class="ru">чат Twitch.</span><span class="en">Twitch chat.</span><br><b>lib/</b> — <span class="ru">библиотека для QR-кодов. Не трогай.</span><span class="en">library for QR codes. Do not touch.</span><br><b>stream-overlay-data/config.js</b> — <span class="ru">твои настройки. Сохраняется отсюда. Остальное в «stream-overlay-data» не трогай.</span><span class="en">your settings, saved from here. Leave the rest of “stream-overlay-data” alone.</span><br><b>stream-overlay-data/instagram/</b> — <span class="ru">аватар и скриншоты сетки для витрины Instagram.</span><span class="en">avatar and grid screenshots for the Instagram showcase.</span><br><b>stream-overlay-data/wallpapers/</b> — <span class="ru">свои обои. Список обновляется кнопкой во вкладке «iPhone».</span><span class="en">your own wallpapers. Refresh the list with the button on the iPhone tab.</span></div></div><details class="card wallbox"><summary><span class="ru">8. WebSocket в OBS (необязательно)</span><span class="en">8. WebSocket in OBS (optional)</span></summary><div class="how"><span class="ru">Виджетам он <b>не нужен</b>: они подключаются напрямую к Streamer.bot и к музыкальному мосту. Если в будущем добавим эквалайзер по звуку из OBS, инструкция появится здесь.</span><span class="en">The widgets <b>do not need it</b>: they connect directly to Streamer.bot and the music bridge. If we later add an OBS-audio equalizer, the instructions will appear here.</span></div></details><div class="card"><h2><span class="ru">Instagram: скриншот сетки</span><span class="en">Instagram: the grid screenshot</span></h2><p class="note"><span class="ru">Витрина показывает аватар, ник, описание и прокручивает твою сетку постов сверху вниз. Шапку виджет рисует сам, поэтому на скриншот её не клади.</span><span class="en">The showcase draws your avatar, handle and bio itself and slowly scrolls your post grid from top to bottom. Do not put the header on the screenshot.</span></p><ol class="how"><li><span class="ru">Сделай два скриншота профиля: первый — верх сетки, второй — тот же профиль, прокрученный дальше. В кадре только сетка постов. Два нужны, чтобы витрина могла листать: при одном скрине прокрутки не будет.</span><span class="en">Take two screenshots of your profile: the top of the grid, and a second one after scrolling further down. Only the post grid should be in the frame. Two are needed so the showcase can scroll: with one screenshot there is no scrolling.</span></li><li><span class="ru">Не обрезай вручную: рамка на вкладке «iPhone» отрежет шапку, строку состояния и нижнюю панель. У второго скрина верхний край рамки ставь ниже строки, которая уже есть на первом.</span><span class="en">Do not crop by hand: the frame on the iPhone tab cuts off the header, the status bar and the bottom bar. On the second screenshot, put the top edge of the frame below the row that already appears in the first.</span></li><li><span class="ru">Перетащи оба скрина в поле «Скриншот сетки» на вкладке «iPhone» (можно сразу оба). Проверь каждую рамку, переключая «Верх сетки / Продолжение сетки».</span><span class="en">Drag both screenshots into the “Grid screenshot” box on the iPhone tab (both at once is fine). Check each frame by switching between “Top of grid / Continuation”.</span></li><li><span class="ru">Нажми «Готово: сохранить скриншоты». Сохраняются только картинки, остальные настройки запишутся кнопкой «Сохранить» внизу, когда всё будет готово.</span><span class="en">Press “Done: save screenshots”. Only the pictures are saved; the other settings are written by the “Save” button at the bottom, once everything is ready.</span></li><li><span class="ru">Аватар так же: перетащи картинку в поле «Аватар». Ник, имя и описание впиши рядом.</span><span class="en">Do the same for the avatar: drop a picture into the Avatar box. Enter the handle, name and bio next to it.</span></li><li><span class="ru">Включи «Instagram-витрину» на вкладке «iPhone». Размер файлов подбирать не нужно.</span><span class="en">Turn on the “Instagram showcase” on the iPhone tab. You do not need to pick file sizes.</span></li></ol><p class="note"><span class="ru">Чего быть не должно: строки статуса (время, батарея), белой полоски домашнего индикатора внизу, полосы прокрутки, нижнего меню приложения, рамок и теней.</span><span class="en">Must not be there: the status bar (time, battery), the white home-indicator bar at the bottom, the scroll bar, the app’s bottom menu, frames and shadows.</span></p></div></section></div><aside class="preview card" id="pvbox" style="margin-bottom:0"><div class="pvhead"><h2 id="pvTitle"><span class="ru">Превью нотча</span><span class="en">Notch preview</span></h2></div><div class="stage" id="stage"><iframe class="fr" id="fN" title="Notch preview"></iframe><iframe class="fr hide" id="fP" title="iPhone preview"></iframe></div><div class="livebar"><div class="lb" id="lbS"><i class="dot"></i><b><span class="ru">Музыка (SMTC)</span><span class="en">Music (SMTC)</span></b><span id="lbSv">…</span></div><div class="lb" id="lbB"><i class="dot"></i><b>Streamer.bot</b><span id="lbBv">…</span></div></div><div class="btns" id="btnsN"><button data-alert="follow"><span class="ru">Подписка</span><span class="en">Follow</span></button><button data-alert="sub"><span class="ru">Саб</span><span class="en">Sub</span></button><button data-alert="donation"><span class="ru">Донат</span><span class="en">Donation</span></button><button data-alert="gift"><span class="ru">Гифт</span><span class="en">Gift</span></button><button data-alert="raid"><span class="ru">Рейд</span><span class="en">Raid</span></button><button data-alert="points"><span class="ru">Баллы</span><span class="en">Points</span></button><button data-alert="song"><span class="ru">Песня</span><span class="en">Song</span></button><button data-act="music"><span class="ru">Музыка</span><span class="en">Music</span></button><button data-act="next"><span class="ru">Следующий трек</span><span class="en">Next track</span></button><button data-act="toggle"><span class="ru">Пауза / играть</span><span class="en">Pause / play</span></button><button data-act="viewers"><span class="ru">Зрители 42</span><span class="en">Viewers 42</span></button><button data-act="tg">Telegram</button></div><div class="btns" id="btnsP" style="display:none"><button data-alert="follow"><span class="ru">Подписка</span><span class="en">Follow</span></button><button data-alert="sub"><span class="ru">Саб</span><span class="en">Sub</span></button><button data-alert="donation"><span class="ru">Донат</span><span class="en">Donation</span></button><button data-alert="gift"><span class="ru">Гифт</span><span class="en">Gift</span></button><button data-alert="raid"><span class="ru">Рейд</span><span class="en">Raid</span></button><button data-alert="points"><span class="ru">Баллы</span><span class="en">Points</span></button><button data-alert="song"><span class="ru">Песня</span><span class="en">Song</span></button><button data-act="music"><span class="ru">Музыка</span><span class="en">Music</span></button><button data-act="next"><span class="ru">Следующий трек</span><span class="en">Next track</span></button><button data-act="toggle"><span class="ru">Пауза / играть</span><span class="en">Pause / play</span></button><button data-act="viewers"><span class="ru">Зрители 42</span><span class="en">Viewers 42</span></button><button data-act="tg">Telegram</button><button data-act="insta">Instagram</button></div><div class="pvctl"><div class="ctl"><label><span><span class="ru">Зрители</span><span class="en">Viewers</span></span><b id="vVal">5</b></label><input type="range" id="vSlider" min="0" max="3" step="1" value="0"><div class="ticks"><i>5</i><i>25</i><i>50</i><i>200</i></div></div><div class="ctl" id="ctlW"><label><span><span class="ru">Стиль обоев</span><span class="en">Wallpaper style</span></span></label><input type="range" id="wSlider" min="0" max="2" step="1" value="0"><div class="ticks"><i><span class="ru">Белые</span><span class="en">White</span></i><i><span class="ru">Тёмные</span><span class="en">Dark</span></i><i><span class="ru">Цветные</span><span class="en">Colour</span></i></div></div></div></aside></div></div><div class="save"><div class="in"><div class="msg" id="msg"><span class="ru">Выбери папку «stream-overlay-data» при первом сохранении. Дальше сохранение в один клик.</span><span class="en">Pick the “stream-overlay-data” folder on the first save. After that, saving is one click.</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pill" id="pickDir"><span class="ru">Выбрать папку</span><span class="en">Choose folder</span></button><button class="pill" id="dl"><span class="ru">Скачать config.js</span><span class="en">Download config.js</span></button><button class="pill solid" id="save"><span class="ru">Сохранить</span><span class="en">Save</span></button></div></div></div><div class="updpanel" id="updPanel"><button type="button" class="updtoggle" id="updToggle"><span class="ru">Обновления</span><span class="en">Updates</span> · <span id="updVer"></span></button><div class="updbody" id="updBody" hidden><p class="updstatus" id="updStatus"></p><div class="upddrop" id="updDrop" role="button" tabindex="0"><span class="ru">Перетащи файл обновления (.zip) или нажми сюда</span><span class="en">Drop the update file (.zip) here or click</span></div><input type="file" id="updFile" accept=".zip" hidden><div class="updroot"><p class="note" id="updRootHint"></p><div class="btns"><button type="button" id="updRootBtn"></button></div></div><div class="btns updbtns"><button type="button" id="updBackup"><span class="ru">Сохранить копию</span><span class="en">Save backup</span></button><button type="button" id="updRestore"><span class="ru">Восстановить из копии</span><span class="en">Restore backup</span></button><button type="button" id="updWhat"><span class="ru">Что нового</span><span class="en">What's new</span></button></div><input type="file" id="restoreFile" accept=".zip" hidden><p class="note" id="updMsg"></p><div id="updChanges" class="updchanges" hidden></div><p class="note"><span class="ru">После обновления нажми «Обновить кэш» у источников в OBS: правый клик по источнику → «Обновить кэш».</span><span class="en">After an update, right-click each OBS source and choose “Refresh cache”.</span></p></div></div>
+<script>(()=>{
+const $=id=>document.getElementById(id);
+let scanned=null;
+const STY=['left','right','dialog'];
+const DEFAULTS={
+  ownerNicks:['твой_ник'], streamerBotAddress:'ws://127.0.0.1:8080/', musicAddress:'http://127.0.0.1:5000/now-playing', telegramLink:'', telegramName:'', telegramSubs:'', telegramDesc:'', telegramTint:'#ffffff', testCommand:'!test', testPanel:false,
+  notchScale:1.33, notchTopOffset:0, notchStyle:'notch', notchAlert:'down', notchIdle:false, notchIdleStyle:'half', notchIdleSec:60, notchPos:'top', notchMusicOn:true, notchHide:false, notchHideSec:120, notchMusicRight:'eq', notchShowViewers:true, notchTelegramOn:true,
+  notchGlows:{donation:{on:true,color:'#468cff'},follow:{on:false,color:'#468cff'},sub:{on:false,color:'#468cff'},gift:{on:false,color:'#468cff'},raid:{on:false,color:'#468cff'},points:{on:false,color:'#468cff'},song:{on:false,color:'#468cff'}},
+  scale:1.33, clockSize:50, clockWeight:300, marqSpeed:1, parallax:true, playerMode:'island', phoneColor:'titanium', wallStyle:'pearl', clockTheme:'auto', instaScrollSpeed:110, instaPostCount:'0', instaFollowers:'0', instaFollowing:'0', instaEnabled:false, customWalls:[], wallDefault:'', wallpaper:'',
+  phoneGlows:{follow:{on:true,color:'#a78bfa'},sub:{on:true,color:'#a78bfa'},donation:{on:true,color:'#34c759'},gift:{on:false,color:'#ff9f0a'},raid:{on:false,color:'#64d2ff'},points:{on:false,color:'#ffd60a'},song:{on:false,color:'#1ed760'},wall:{on:false,color:'#ffffff'}},
+  notificationSeconds:3.5, historyMinutes:30, songRewardWords:'songify|song|music|track|трек|песн|музык',
+  tgCommand:'!tg', tgSeconds:4,
+  appearDelaySeconds:0.7, soundFile:'', soundTiming:'after',
+  cityQuery:'London', city:'London', cityLat:51.5072, cityLon:-0.1276, timeZone:'auto',
+  instaCommand:'!insta', showcaseCooldownSeconds:300, instaEveryMinutes:0, instaWho:[],
+  instaHandle:'', instaName:'', instaBio:'', instaAvatar:'', instaGrid:'',
+  wallCommand:'!wall', wallWho:'subs', wallSubscriberMinutes:60, wallGlobalMinutes:5, wallShowSeconds:0.9,
+  tgWho:[], debug:false, demoViewers:0, demoMusic:false,
+  chatStyle:'left', chatBlockWidth:600, chatChannel:'', chatMax:7, chatWidth:300, chatSize:1, chatLines:4, chatTint:0.62,
+  chatBubbleShape:'corner', chatBubbleColor:'#0a0c16', chatModColor:'#3ce664', chatVipColor:'#ff50be', chatSubColor:'#a573ff', chatHlColor:'#ffaa28',
+  chatSubs:'dot', chatTrigger:false, chatIgnore:'nightbot,streamelements,moobot,streamlabs,fossabot', chatLife:'auto', chatLifeMin:5.5, chatLifeMax:14
+};
+const NG=['donation','follow','sub','gift','raid','points','song'];
+const PG=['follow','sub','donation','gift','raid','points','song','wall'];
+const LBL={donation:['Донат','Donation'],follow:['Подписка','Follow'],sub:['Саб','Sub'],gift:['Гифт-саб','Gift sub'],raid:['Рейд','Raid'],points:['Баллы канала','Channel points'],song:['Заказ песни','Song request'],wall:['Смена обоев','Wallpaper change']};
+const CFG={};
+const span=(p)=>`<span class="ru">${p[0]}</span><span class="en">${p[1]}</span>`;
+
+/* ---- язык ---- */
+function setLang(en){
+  document.body.classList.toggle('en',en);
+  document.documentElement.lang=en?'en':'ru';
+  $('lang').textContent=en?'Русский':'English';
+  document.querySelectorAll('[data-ph-ru]').forEach(e=>{ e.placeholder=en?e.dataset.phEn:e.dataset.phRu; });
+  document.querySelectorAll('option[data-en]').forEach(o=>{ o.textContent=en?o.dataset.en:o.dataset.ru; });
+  try{ localStorage.setItem('ovLang',en?'en':'ru'); }catch(_){}
+}
+$('lang').addEventListener('click',()=>setLang(!document.body.classList.contains('en')));
+
+/* ---- подсветка: строки ---- */
+function glowRows(id,keys,group){
+  $(id).innerHTML=keys.map(k=>`<div class="glowrow"><b>${span(LBL[k])}</b><div class="gc"><label class="sw"><input type="checkbox" data-glow="${group}" data-gk="${k}" data-gf="on"><i></i></label><input type="color" data-glow="${group}" data-gk="${k}" data-gf="color"></div></div>`).join('');
+  document.querySelectorAll(`[data-glow="${group}"]`).forEach(e=>{ e.addEventListener('input',sched); e.addEventListener('change',sched); });
+}
+function fillGlows(group,obj,def){
+  for(const k in def){
+    const v=(obj&&obj[k])||def[k];
+    const cb=document.querySelector(`[data-glow="${group}"][data-gk="${k}"][data-gf="on"]`);
+    const co=document.querySelector(`[data-glow="${group}"][data-gk="${k}"][data-gf="color"]`);
+    if(cb) cb.checked=!!v.on; if(co) co.value=v.color||def[k].color;
+  }
+}
+function readGlows(group,keys){
+  const o={};
+  keys.forEach(k=>{
+    const cb=document.querySelector(`[data-glow="${group}"][data-gk="${k}"][data-gf="on"]`);
+    const co=document.querySelector(`[data-glow="${group}"][data-gk="${k}"][data-gf="color"]`);
+    o[k]={on:cb?cb.checked:false,color:co?co.value:'#ffffff'};
+  });
+  return o;
+}
+
+/* ---- поля ---- */
+function valOf(el){
+  const t=el.dataset.type||'text';
+  if(t==='style') return STY[Math.max(0,Math.min(2,+el.value||0))];
+  if(el.type==='checkbox') return el.checked;
+  if(t==='num'){ let n=parseFloat(String(el.value).replace(',','.')); if(isNaN(n)) return undefined; if(el.dataset.mul) n*=+el.dataset.mul; return n; }
+  if(t==='list') return el.value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(t==='nick') return el.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  return el.value.trim();
+}
+function setField(el,v){
+  if(el.type==='checkbox'){ el.checked=!!v; return; }
+  if(el.dataset.type==='style'){ el.value=Math.max(0,STY.indexOf(v)); syncStyle(); return; }
+  if(el.dataset.mul && typeof v==='number') v=v/(+el.dataset.mul);
+  if(Array.isArray(v)) v=v.join(', ');
+  el.value=(v===undefined||v===null)?'':v;
+}
+function fillAll(){
+  document.querySelectorAll('[data-key]').forEach(el=>{ const k=el.dataset.key; if(k in CFG) setField(el,CFG[k]); });
+  fillGlows('notch',CFG.notchGlows,DEFAULTS.notchGlows);
+  fillGlows('phone',CFG.phoneGlows,DEFAULTS.phoneGlows);
+  syncRes();
+}
+function mirror(el){ document.querySelectorAll(`[data-key="${el.dataset.key}"]`).forEach(o=>{ if(o!==el) setField(o,valOf(el)); }); }
+document.addEventListener('input',e=>{ if(e.target.dataset&&e.target.dataset.key) mirror(e.target); });
+document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.key) mirror(e.target); });
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function readAll(){
+  const out={};
+  document.querySelectorAll('[data-key]').forEach(el=>{ const k=el.dataset.key; if(out[k]!==undefined) return; const v=valOf(el); if(v!==undefined) out[k]=v; });
+  out.notchGlows=readGlows('notch',NG);
+  out.phoneGlows=readGlows('phone',PG);
+  if(scanned) out.customWalls=scanned;
+  if(!out.timeZone) out.timeZone='auto';
+  return {...DEFAULTS,...CFG,...out};
+}
+function toJs(o){
+  const lines=Object.keys(o).map(k=>`  ${k}: ${JSON.stringify(o[k])}`);
+  return `/* Файл создан страницей «Настройки». Меняй настройки там, а не здесь. */\nwindow.PHONE_CONFIG = {\n${lines.join(',\n')}\n};\n`;
+}
+function loadCfg(){
+  const s=document.createElement('script'); s.src='stream-overlay-data/config.js';
+  /* новые ключи получают значения по умолчанию, даже если config.js старый */
+  const done=()=>{ Object.assign(CFG,DEFAULTS,window.PHONE_CONFIG||{}); glowRows('ngRows',NG,'notch'); glowRows('pgRows',PG,'phone'); fillAll(); renderWallDef(CFG.customWalls||[]); sched(); };
+  s.onload=done; s.onerror=()=>{ Object.assign(CFG,DEFAULTS); glowRows('ngRows',NG,'notch'); glowRows('pgRows',PG,'phone'); fillAll(); renderWallDef(CFG.customWalls||[]); sched(); }; document.head.appendChild(s);
+}
+
+/* ---- разрешение ---- */
+const scaleEl=()=>document.querySelector('[data-key="notchScale"]');
+function syncRes(){ const v=String(+scaleEl().value); const m=[...$('res').options].find(o=>o.value===v); $('res').value=m?m.value:'custom'; }
+$('res').addEventListener('change',()=>{ if($('res').value!=='custom'){ scaleEl().value=$('res').value; sched(); } });
+scaleEl().addEventListener('input',syncRes);
+
+/* ---- вкладки ---- */
+const ORDER=['home','notch','phone','chat','common','diag','help']; let cur='home';
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+document.querySelectorAll('[data-act="next"],[data-act="toggle"]').forEach(b=>b.classList.toggle('hide',cur!=='phone'));
+function tab(t){
+  if(t===cur) return;
+  const dir=ORDER.indexOf(t)>ORDER.indexOf(cur)?1:-1; cur=t;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.remove('on','anim'));
+  const sec=$('t-'+t); sec.style.setProperty('--dx',(dir*70)+'px'); sec.classList.add('on'); void sec.offsetWidth; sec.classList.add('anim');
+  const pv=(t==='notch'||t==='phone');
+  $('layout').classList.toggle('solo',!pv);
+  $('fN').classList.toggle('hide',t!=='notch');
+  $('fP').classList.toggle('hide',t!=='phone');
+  document.querySelectorAll('[data-act="next"],[data-act="toggle"]').forEach(b=>b.classList.toggle('hide',t!=='phone'));
+  $('ctlW').classList.toggle('hide',t!=='phone'); document.body.classList.toggle('home',t==='home');
+  $('btnsN').style.display=t==='notch'?'':'none';
+  $('btnsP').style.display=t==='phone'?'':'none';
+  setPvTitle();
+  fit();
+  if(pv) sched();
+}
+
+/* ---- превью: зона 960×540 в полном масштабе (нотч сверху по центру, телефон справа снизу) ---- */
+function origin(){ return cur==='phone'?[960,540]:[480,0]; }
+function fit(){
+  const st=$('stage'), w=st.clientWidth, h=st.clientHeight; if(!w) return;
+  let s,x,y;
+  if(cur==='phone'){ s=h/700; x=1724-(w/s)/2; y=420; }       // телефон целиком и по центру, с запасом под тень
+  else { s=w/960; [x,y]=origin(); }
+  [$('fN'),$('fP')].forEach(f=>{ f.style.transform=`translate(${-x*s}px,${-y*s}px) scale(${s})`; });
+}
+new ResizeObserver(fit).observe($('stage'));
+function notchUrl(o){
+  const q=new URLSearchParams({smtc:o.musicAddress||'0',marqSpeed:o.marqSpeed,notchScale:o.notchScale,notchTop:o.notchTopOffset,notchViewers:o.notchShowViewers?'1':'0',notchTg:o.notchTelegramOn===false?'0':'1',notchRight:o.notchMusicRight,notchStyle:o.notchStyle||'notch',notchAlert:o.notchAlert||'down',notchIdle:o.notchIdle?'1':'0',notchIdleStyle:o.notchIdleStyle||'half',notchIdleSec:o.notchIdleSec||60,notchHide:o.notchHide?'1':'0',notchPos:o.notchPos||'top',notchMusic:o.notchMusicOn===false?'0':'1',notchHideSec:o.notchHideSec||120,nglow:JSON.stringify(o.notchGlows),viewers:'5',tgLink:o.telegramLink||'',tgName:o.telegramName||'',tgSubs:o.telegramSubs||'',tgDesc:o.telegramDesc||'',tgTint:o.telegramTint||'#ffffff'});
+  return 'notch.html?'+q.toString();
+}
+function syncStyle(){ const el=document.querySelector('[data-type="style"]'); if(!el) return; const i=Math.max(0,Math.min(2,+el.value||0)); document.querySelectorAll('.sop').forEach(d=>d.classList.toggle('on',+d.dataset.si===i)); }
+function chatUrl(o){   // превью чата: демо в тёмном окне, все настройки — адресными параметрами
+  const q=new URLSearchParams({demo:'1',shape:o.chatBubbleShape,style:o.chatStyle,blockw:o.chatBlockWidth,max:o.chatMax,width:o.chatWidth,size:o.chatSize,lines:o.chatLines,tint:o.chatTint,bubble:o.chatBubbleColor,mod:o.chatModColor,vip:o.chatVipColor,subc:o.chatSubColor,hl:o.chatHlColor,subs:o.chatSubs,trigger:o.chatTrigger?'1':'0',ignore:o.chatIgnore,life:o.chatLife,lifemin:o.chatLifeMin,lifemax:o.chatLifeMax});
+  return 'chat.html?'+q.toString();
+}
+function fitChat(){ const c=document.querySelector('.cprev'), f=$('fC'); if(c&&f) f.style.transform='scale('+(c.clientWidth/1920)+') translateY(-440px)'; }
+function pvChat(){ const f=$('fC'); if(!f) return; const u=chatUrl(readAll()); if(f.getAttribute('src')!==u) f.setAttribute('src',u); fitChat(); }
+const cpEl=document.querySelector('.cprev'); if(cpEl) new ResizeObserver(fitChat).observe(cpEl);
+function phoneUrl(o){
+  const q=new URLSearchParams({smtc:o.musicAddress||'0',marqSpeed:o.marqSpeed,instaSpeed:o.instaScrollSpeed,scale:o.scale,clockSize:o.clockSize,clockWeight:o.clockWeight,parallax:o.parallax?'1':'0',player:o.playerMode,pcolor:o.phoneColor,wallStyle:o.wallStyle,clockTheme:o.clockTheme,instaOn:o.instaEnabled?'1':'0',customWalls:JSON.stringify(o.customWalls||[]),wallDef:o.wallDefault||'',tz:o.timeZone,wxCity:o.city,wxLat:o.cityLat,wxLon:o.cityLon,pglow:JSON.stringify(o.phoneGlows),hold:Math.round(o.notificationSeconds*1000),lead:Math.round(o.appearDelaySeconds*1000),tgHold:o.tgSeconds,viewers:'5',tgLink:o.telegramLink||'',tgName:o.telegramName||'',tgSubs:o.telegramSubs||'',tgDesc:o.telegramDesc||'',tgTint:o.telegramTint||'#ffffff'});
+  return 'iphone.html?'+q.toString();
+}
+const profileOf=o=>({handle:o.instaHandle,name:o.instaName,bio:o.instaBio,avatar:o.instaAvatar,grid:o.instaGrid,stats:{posts:o.instaPostCount,followers:o.instaFollowers,following:o.instaFollowing}});
+let pvT=0;
+function sched(){ clearTimeout(pvT); pvT=setTimeout(()=>{ pv(); pvChat(); },220); syncWS(); sbConnect(); }
+let pBase=null, pWall=null;
+const DEMO_STEPS=[          // сценарий демо на «Обзоре»: время в секундах, кому ('*' оба, 'P' только iPhone), функция, аргумент
+  [0,'*','iphoneMusic',{title:'Digital Love',artist:'Daft Punk',playing:true,position:0}],
+  [0,'C','chatStyle','left'],
+  [1.2,'*','iphoneViewers',120],
+  [4,'*','iphoneAlert',{kind:'follow',user:'mia_plays',login:'mia_plays',text:'started following you'}],
+  [8,'C','chatStyle','right'],
+  [9,'*','iphoneAlert',{kind:'donation',user:'ben_rx',login:'ben_rx',amount:'€5.00',text:'Thanks for the stream, keep it up!'}],
+  [16,'C','chatStyle','dialog'],
+  [14,'*','iphoneTg'],
+  [18,'P','iphoneWall',2]
+];
+const DEMO_LOOP=26;
+let demoT=0;
+function demoRun(){
+  clearTimeout(demoT);
+  const step=i=>{
+    if(i>=DEMO_STEPS.length){ demoT=setTimeout(()=>demoRun(),(DEMO_LOOP-DEMO_STEPS[DEMO_STEPS.length-1][0])*1000); return; }
+    const [t,who,fn,arg]=DEMO_STEPS[i];
+    demoT=setTimeout(()=>{
+      if(who==='C'){                       // чат меняет стиль на ходу, без перезагрузки
+        const c=$('dC'); if(c&&c.contentWindow) c.contentWindow.postMessage({ovChat:1,style:arg},'*');
+      } else {
+        const fr=[]; if(who!=='P') fr.push($('dN')); if(who!=='N') fr.push($('dP'));
+        fr.forEach(f=>{ if(f.contentWindow) f.contentWindow.postMessage({ov:1,fn,args:arg===undefined?[]:[arg]},'*'); });
+      }
+      step(i+1);
+    }, i===0?0:(t-DEMO_STEPS[i-1][0])*1000);
+  };
+  step(0);
+}
+function demoFit(){ const st=$('dStage'); if(!st||!st.clientWidth) return; const s=st.clientWidth/1920; const w=$('dWrap'); if(w) w.style.transform='scale('+s+')'; }
+// подпись превью: «нотча» / «айленда» / «iPhone» — при смене лёгкий слайд
+function setPvTitle(){
+  const el=$('pvTitle'); if(!el) return;
+  const phone=$('fN').classList.contains('hide');
+  const sel=document.querySelector('[data-key=notchStyle]'); const isl=!!sel&&sel.value==='island';
+  const want=phone?span(['Превью iPhone','iPhone preview']):isl?span(['Превью айленда','Island preview']):span(['Превью нотча','Notch preview']);
+  if(el.innerHTML===want) return;
+  el.classList.add('pvout');
+  setTimeout(()=>{ el.innerHTML=want; el.classList.remove('pvout'); el.classList.add('pvin'); setTimeout(()=>el.classList.remove('pvin'),380); },170);
+}
+function pv(){
+  const o=readAll();
+  // превью нотча: айленд с «Оповещения вверх» опускается к центру, чтобы оповещения были видны
+  const np=new URLSearchParams(notchUrl(o).split('?')[1]); if(o.notchStyle==='island'&&o.notchAlert==='up'&&o.notchPos!=='bottom') np.set('notchTop',String(360+(+o.notchTopOffset||0)));
+  const n='notch.html?'+np.toString();
+  // демо на «Обзоре»: те же виджеты, но без живого моста, со сценарием
+  const dn=new URLSearchParams(n.split('?')[1]); dn.set('smtc','0'); /* в превью айленд опущен к центру, чтобы оповещения вверх были видны */ if(o.notchStyle==='island'&&o.notchAlert==='up') dn.set('notchTop',String(360+(+o.notchTopOffset||0))); const dnSrc='notch.html?'+dn.toString();
+  const dp=new URLSearchParams(phoneUrl(o).split('?')[1]); dp.set('smtc','0'); const dpSrc='iphone.html?'+dp.toString();
+  if($('dN')&&$('dN').getAttribute('src')!==dnSrc) $('dN').setAttribute('src',dnSrc);
+  if($('dP')&&$('dP').getAttribute('src')!==dpSrc) $('dP').setAttribute('src',dpSrc);
+  // чат в демо: окно шириной блока + 40 px слева, блок заполняет его; стили переключает сценарий
+  if($('dC')){ const cSrc=chatUrl(o); $('dC').style.width=((+o.chatBlockWidth||600)+40)+'px'; if($('dC').getAttribute('src')!==cSrc) $('dC').setAttribute('src',cSrc); }
+  // смена обоев не перезагружает превью: телефон запускает ту же анимацию, что и в OBS (часы уезжают, обои меняются)
+  const pq=new URLSearchParams(phoneUrl(o).split('?')[1]); const wk=pq.get('wallStyle'); pq.delete('wallStyle'); const live=['clockWeight','clockSize','instaSpeed'].map(k=>{ const v=pq.get(k)||''; pq.delete(k); return k+'='+encodeURIComponent(v); }).join('&'); const base=pq.toString();
+  document.querySelectorAll('[data-act="insta"]').forEach(b=>b.classList.toggle('hide',!o.instaEnabled));
+  if($('fN').getAttribute('src')!==n) $('fN').setAttribute('src',n);
+  setPvTitle();
+  if(base!==pBase){ pBase=base; pWall=wk; $('fP').setAttribute('src','iphone.html?'+base+'&wallStyle='+encodeURIComponent(wk)+'&'+live); }
+  else if(wk!==pWall){ pWall=wk; const i=['pearl','mono','heat'].indexOf(wk); if(i>=0) send('iphoneWall',i+1,'phone'); }
+}
+$('fP').addEventListener('load',()=>{ send('iphoneProfile',profileOf(readAll()),'phone'); send('iphoneShow',undefined,'phone'); });
+// часы в превью меняются сразу, без перезагрузки; телефон выезжает и держится, пока двигаешь ползунок
+document.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.key; if(k==='instaScrollSpeed'){ send('iphoneSpeed',readAll().instaScrollSpeed,'phone'); }
+  if(k==='clockWeight'||k==='clockSize'){ const o=readAll(); send('iphoneClock',{w:o.clockWeight,s:o.clockSize},'phone'); send('iphoneShow',undefined,'phone'); } });
+let pvPT=0;
+document.addEventListener('input',e=>{ if(e.target.dataset&&/^insta/.test(e.target.dataset.key||'')){ clearTimeout(pvPT); pvPT=setTimeout(()=>send('iphoneProfile',profileOf(readAll()),'phone'),200); } });
+
+/* ---- кнопки превью ---- */
+const TEST={user:'test_user',login:'test_user'};
+const ALERTS={
+  follow:{kind:'follow',text:'started following you'},
+  sub:{kind:'sub',text:'subscribed · Tier 1'},
+  donation:{kind:'donation',amount:'€5.00',text:'Thanks for the stream!'},
+  gift:{kind:'gift',count:1,recipient:'Kim',rlogin:'kim',text:'gifted a Tier 1 sub to Kim'},
+  raid:{kind:'raid',user:'BigStreamer',login:'bigstreamer',amount:'42 viewers',text:'is raiding the channel'},
+  points:{kind:'points',text:'redeemed “Hydrate!” · 500'},
+  song:{kind:'song',text:'♪ Daft Punk – Digital Love'}
+};
+function send(fn,arg,which){
+  const f=(which||(cur==='phone'?'phone':'notch'))==='phone'?$('fP'):$('fN');
+  const args=(fn==='iphoneProfile'||fn==='iphoneAlert')?[arg]:(arg===undefined?[]:[arg]);
+  if(f.contentWindow) f.contentWindow.postMessage({ov:1,fn,args},'*');
+}
+document.querySelectorAll('[data-alert]').forEach(b=>b.addEventListener('click',()=>send('iphoneAlert',{...TEST,...ALERTS[b.dataset.alert]})));
+const TRACK={title:'Digital Love',artist:'Daft Punk',playing:true,position:0,duration:301};
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+  const a=b.dataset.act;
+  if(a==='music') send('iphoneMusic',TRACK);
+  if(a==='next') send('iphoneNext');
+  if(a==='toggle') send('iphoneToggle');
+  if(a==='viewers') send('iphoneViewers',42);
+  if(a==='tg') send('iphoneTg');
+  if(a==='insta') send('iphoneInsta');
+}));
+
+/* ---- сохранение ---- */
+const DB='overlay-settings', ST='h';
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB,1); r.onupgradeneeded=()=>r.result.createObjectStore(ST); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function getH(){ try{ const d=await idb(); return await new Promise(res=>{ const q=d.transaction(ST).objectStore(ST).get('dir'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function setH(h){ try{ const d=await idb(); d.transaction(ST,'readwrite').objectStore(ST).put(h,'dir'); }catch(e){} }
+function msg(ru,en,c){ const m=$('msg'); m.innerHTML=span([ru,en]); m.className='msg'+(c?' '+c:''); }
+function download(text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'})); a.download='config.js';
+  document.body.appendChild(a); a.click(); a.remove();
+  msg('Файл скачан. Перетащи его в папку «stream-overlay-data» и замени старый.','File downloaded. Drag it into “stream-overlay-data” and replace the old one.','ok');
+}
+$('dl').addEventListener('click',()=>download(toJs(readAll())));
+
+/* ---- папка: проверка, понятные ошибки, выбор заново ---- */
+function failText(e){
+  if(e&&e.name==='NotFoundError') return ['Папка не найдена: возможно, её переименовали или переместили. Нажми «Выбрать папку» и укажи «stream-overlay-data» заново.','Folder not found: it may have been renamed or moved. Press “Choose folder” and pick “stream-overlay-data” again.'];
+  return ['Не получилось: '+(e&&e.message),'Failed: '+(e&&e.message)];
+}
+async function folderOK(d){ try{ for await (const _ of d.values()){ break; } return true; }catch(e){ return false; } }
+async function refreshFolder(){
+  const m=$('msg'); if(!m) return;
+  const h=await getH();
+  if(!h){ m.innerHTML=span(['Папка не выбрана. Нажми «Выбрать папку» и укажи «stream-overlay-data».','No folder chosen. Press “Choose folder” and pick “stream-overlay-data”.']); return; }
+  if(!(await folderOK(h))){ m.innerHTML=span(failText({name:'NotFoundError'})); return; }
+  m.innerHTML=span(['Папка: «'+h.name+'». Нажми «Сохранить», чтобы записать настройки.','Folder: “'+h.name+'”. Press “Save” to write the settings.']);
+}
+$('pickDir').addEventListener('click',async()=>{
+  if(!window.showDirectoryPicker){ $('msg').innerHTML=span(['Нужен Chrome или Edge.','Needs Chrome or Edge.']); return; }
+  try{ const d=await showDirectoryPicker({mode:'readwrite',id:'stream-overlay-data'}); await setH(d); await refreshFolder(); }
+  catch(e){ if(e.name!=='AbortError'){ $('msg').innerHTML=span(failText(e)); } }
+});
+$('save').addEventListener('click',async(ev)=>{
+  await refreshWallsQuiet();                      // список обоев всегда берётся из папки прямо в момент сохранения
+  const text=toJs(readAll());
+  if(!window.showDirectoryPicker){ download(text); return; }
+  try{
+    // Shift + «Сохранить» — выбрать папку заново (по умолчанию страница пишет в папку, выбранную раньше)
+    let dir=ev.shiftKey?null:await getH();
+    if(dir && !(await folderOK(dir))) dir=null;     // папку переименовали или удалили — попросим указать заново
+    if(dir){ const p=await dir.queryPermission({mode:'readwrite'}); if(p!=='granted'){ const r=await dir.requestPermission({mode:'readwrite'}); if(r!=='granted') dir=null; } }
+    if(!dir){ dir=await showDirectoryPicker({mode:'readwrite',id:'stream-overlay-data'}); await setH(dir); }
+    const fh=await dir.getFileHandle('config.js',{create:true}); const w=await fh.createWritable(); await w.write(text); await w.close();
+    // проверка: файл на диске должен совпасть с тем, что мы записали
+    const back=await (await fh.getFile()).text();
+    if(back!==text) throw new Error('verify failed');
+    msg(`Сохранено в папку «${dir.name}». Это должна быть «stream-overlay-data» рядом с iphone.html и notch.html. Другую папку выбрать: зажми Shift и нажми «Сохранить». Потом в OBS: правый клик → «Обновить кэш».`,
+        `Saved to folder “${dir.name}”. It must be “stream-overlay-data” next to iphone.html and notch.html. To pick another folder: hold Shift and click Save. Then in OBS: right-click → “Refresh cache”.`,'ok');
+  }catch(e){
+    if(e&&e.name==='AbortError') msg('Папку не выбрали, ничего не сохранено.','No folder selected, nothing saved.','err');
+    else { download(text); msg('Не получилось записать в папку, поэтому файл скачан в «Загрузки». Перенеси его вручную в «stream-overlay-data».','Could not write to the folder, so the file was downloaded to Downloads. Move it into “stream-overlay-data” by hand.','err'); }
+  }
+});
+document.addEventListener('input',e=>{ if(e.target.dataset&&e.target.dataset.key) sched(); if(e.target.dataset&&e.target.dataset.type==='style') syncStyle(); });
+document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.key) sched(); });
+window.__clearDiag=()=>{ const o=$('out'); if(o) o.innerHTML=''; window.__raw=null; };
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='clr') window.__clearDiag(); });
+let savedLang='ru'; try{ savedLang=localStorage.getItem('ovLang')||'ru'; }catch(_){}
+const WALLK=['pearl','mono','heat'], VIEWK=[5,25,50,200];
+const wS=$('wSlider'), vS=$('vSlider'), wSel=document.querySelector('[data-key="wallStyle"]');
+function syncWS(){ if(!wSel) return; const v=WALLK.indexOf(wSel.value); if(v>=0) wS.value=v; }
+wS.addEventListener('input',()=>{ wSel.value=WALLK[+wS.value]; wSel.dispatchEvent(new Event('change',{bubbles:true})); });
+vS.addEventListener('input',()=>{ const n=VIEWK[+vS.value]; $('vVal').textContent=n; send('iphoneViewers',n); });
+/* ---- живой статус под превью: мост с музыкой и Streamer.bot ---- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lbS={d:$('lbS').querySelector('.dot'), v:$('lbSv')}, lbB={d:$('lbB').querySelector('.dot'), v:$('lbBv')};
+const lbSet=(L,st,ru,en)=>{ L.d.className='dot '+st; L.v.innerHTML=span([esc(ru),esc(en)]); };
+let sbW=null, sbAddr=null, sbTimer=0;
+function sbConnect(){
+  const addr=(readAll().streamerBotAddress||'').trim();
+  if(addr!==sbAddr){ sbAddr=addr; const old=sbW; sbW=null; clearTimeout(sbTimer); if(old) try{old.close();}catch(_){} }
+  if(!addr){ lbSet(lbB,'','Адрес не задан','Address not set'); return; }
+  if(sbW) return;
+  let w; try{ w=new WebSocket(addr); }catch(e){ lbSet(lbB,'bad','Неверный адрес','Invalid address'); sbTimer=setTimeout(sbConnect,4000); return; }
+  sbW=w; lbSet(lbB,'warn','Подключаюсь…','Connecting…');
+  w.onopen=()=>{ if(w===sbW) lbSet(lbB,'ok','Подключён','Connected'); };
+  w.onclose=()=>{ if(w!==sbW) return; sbW=null; lbSet(lbB,'bad','Не отвечает','Not responding'); clearTimeout(sbTimer); sbTimer=setTimeout(sbConnect,4000); };
+}
+function smCheck(){
+  clearTimeout(smTimer);
+  const addr=(readAll().musicAddress||'').trim();
+  if(!addr){ lbSet(lbS,'','Выключена','Off'); smTimer=setTimeout(smCheck,3000); return; }
+  const again=()=>{ smTimer=setTimeout(smCheck,2000); };
+  fetch(addr,{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    const sess=Array.isArray(d.sessions)?d.sessions:null; let title='',artist='',pl=null;
+    if(sess){ const c=sess.find(x=>x&&x.source_app_id===d.current_session_id)||sess[0];
+      if(c){ const mp=c.media_properties||{}; title=mp.title||mp.Title||''; artist=mp.artist||mp.Artist||''; pl=c.playback_info?c.playback_info.PlaybackStatus===4:null; } }
+    else { title=d.title||d.Title||''; artist=d.artist||d.Artist||''; }
+    const tx=title?title+(artist?' — '+artist:''):'';
+    if(title) lbSet(lbS,'ok','Играет: '+tx+(pl===false?' (пауза)':''),'Playing: '+tx+(pl===false?' (paused)':''));
+    else lbSet(lbS,'warn','Мост работает, трека нет','Bridge OK, no track');
+    again();
+  }).catch(()=>{
+    fetch(addr,{mode:'no-cors',cache:'no-store'})
+      .then(()=>lbSet(lbS,'warn','Мост отвечает, но страница не может его читать','Bridge replies, but the page cannot read it'))
+      .catch(()=>lbSet(lbS,'bad','Мост не отвечает','Bridge not responding'));
+    again();
+  });
+}
+let smTimer=0;
+sbConnect(); smCheck();
+document.body.classList.add('home'); $('layout').classList.add('solo');
+setLang(savedLang==='en');
+fit();
+loadCfg();
+
+/* ---- свои обои: сканируем папку «stream-overlay-data/wallpapers» ---- */
+async function lightOf(file){
+  try{ const bmp=await createImageBitmap(file); const c=document.createElement('canvas'); c.width=c.height=12;
+    const x=c.getContext('2d'); x.drawImage(bmp,0,0,bmp.width,bmp.height*.65,0,0,12,12);
+    const d=x.getImageData(0,0,12,12).data; let l=0; for(let i=0;i<d.length;i+=4) l+=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;
+    return l/144>0.6; }catch(e){ return false; }
+}
+async function scanWalls(){
+  const say=(ru,en)=>{ $('scanMsg').innerHTML=span([ru,en]); };
+  const h=await getH();
+  if(!h){ say('Сначала выбери папку «stream-overlay-data» — нажми «Сохранить» внизу.','First choose the “stream-overlay-data” folder — press Save at the bottom.'); return; }
+  try{
+    if((await h.queryPermission({mode:'read'}))!=='granted' && (await h.requestPermission({mode:'read'}))!=='granted'){ say('Нет доступа к папке. Разреши доступ.','No access to the folder. Allow access.'); return; }
+    const dir=await h.getDirectoryHandle('wallpapers');
+    const list=[];
+    for await (const [name,fh] of dir.entries()){
+      if(fh.kind!=='file'||!/\.(png|jpe?g|webp)$/i.test(name)) continue;
+      list.push({f:'stream-overlay-data/wallpapers/'+name, light:await lightOf(await fh.getFile())});
+    }
+    list.sort((a,b)=>a.f.localeCompare(b.f,'en',{numeric:true}));   // порядок файлов = порядок номеров 4, 5, 6…
+    scanned=list; renderWallDef(list); sched();
+    say(list.length?`Твоих обоев: ${list.length}, номера 4–${list.length+3}. Нажми «Сохранить», чтобы записать список.`:'Своих обоев пока нет.',list.length?`Your wallpapers: ${list.length}, numbers 4–${list.length+3}. Press Save to write the list.`:'No wallpapers of yours yet.');
+  }catch(e){ say('Папка «stream-overlay-data/wallpapers» не найдена. Создай её и положи картинки.','The folder “stream-overlay-data/wallpapers” was not found. Create it and add pictures.'); }
+}
+$('scanWalls').addEventListener('click',scanWalls);
+// тихое обновление списка перед сохранением: без запроса доступа, только если доступ уже есть
+async function refreshWallsQuiet(){
+  try{ const h=await getH(); if(!h) return; if((await h.queryPermission({mode:'read'}))!=='granted') return; await scanWalls(); }catch(_){}
+}
+// переключатели «обои по умолчанию»: один включён, остальные выключены
+function renderWallDef(list){
+  const box=$('wallDefBox'); if(!box) return;
+  const hid=document.querySelector('[data-key="wallDefault"]'); const cur=hid?hid.value:'';
+  if(!list||!list.length){ box.innerHTML=''; return; }
+  const row=(val,label)=>`<div class="wdrow"><span class="wdname">${label}</span><label class="sw"><input type="checkbox" class="wdsw" data-wd="${val}"${cur===val?' checked':''}><i></i></label></div>`;
+  box.innerHTML='<p class="note wdhint">'+span(['Обои по умолчанию — какие телефон показывает сразу после запуска. Остальные твои обои остаются в списке и меняются командой в чате.','Default wallpaper — what the phone shows right after it starts. Your other wallpapers stay in the list and change with the chat command.'])+'</p>'
+    + row('', span(['Стандартные (по стилю)','Built-in (by style)']))
+    + list.map((c,i)=>row(c.f.split('/').pop(), '#'+(i+4)+' — '+c.f.split('/').pop())).join('');
+}
+$('wallDefBox').addEventListener('change',e=>{
+  const t=e.target; if(!t.classList||!t.classList.contains('wdsw')) return;
+  const hid=document.querySelector('[data-key="wallDefault"]'); if(!hid) return;
+  if(!t.checked){ t.checked=true; return; }            // выключить нельзя: включается другой, а «стандартные» — отдельная строка
+  hid.value=t.dataset.wd; hid.dispatchEvent(new Event('change',{bubbles:true}));
+  renderWallDef(scanned||CFG.customWalls||[]);
+});
+/* ---- свои обои: картинка → 1125×2106 (пропорция экрана), номер присваивается сам ---- */
+function showWallPreview(blob){
+  const img=$('wallPrev'), em=$('wallEmpty'); if(!img) return;
+  img.src=URL.createObjectURL(blob); img.hidden=false; if(em) em.hidden=true;
+}
+/* ---- доступ к папке на запись: запрос только по прямому нажатию кнопки (Chrome не даёт запрос после перетаскивания) ---- */
+async function permGate(h, anchor, say, redo){
+  if((await h.queryPermission({mode:'readwrite'}))==='granted') return true;
+  document.querySelectorAll('.permslot').forEach(n=>n.remove());
+  say('Разреши запись в папку: нажми кнопку ниже.','Allow writing to the folder: press the button below.');
+  const slot=document.createElement('div'); slot.className='permslot';
+  const b=document.createElement('button'); b.type='button'; b.className='permbtn';
+  b.innerHTML=span(['Разрешить запись в папку','Allow writing to the folder']);
+  b.addEventListener('click',async()=>{
+    try{
+      if((await h.requestPermission({mode:'readwrite'}))==='granted'){ slot.remove(); await redo(); }
+      else say('Без доступа к папке сохранить нельзя.','Cannot save without access to the folder.','err');
+    }catch(e){ say(...failText(e),'err'); }
+  });
+  slot.appendChild(b); anchor.after(slot);
+  return false;
+}
+async function wallSave(file){
+  const say=(ru,en,c)=>{ $('scanMsg').innerHTML=span([ru,en]); $('scanMsg').className='note'+(c?' '+c:''); };
+  if(!window.showDirectoryPicker){ say('Нужен Chrome или Edge: страница сохраняет файлы прямо в папку.','Needs Chrome or Edge: the page saves files straight into the folder.','err'); return; }
+  const h=await getH();
+  if(!h){ say('Сначала выбери папку «stream-overlay-data» — нажми «Сохранить» внизу.','First choose the “stream-overlay-data” folder — press Save at the bottom.','err'); return; }
+  try{
+    if(!(await permGate(h,$('scanMsg'),say,()=>wallSave(file)))) return;
+    const bmp=await createImageBitmap(file);
+    const W=1125, H=2106;
+    const k=Math.max(W/bmp.width,H/bmp.height);            // «cover»: картинка заполняет экран, лишнее обрезается по центру
+    const sw=W/k, sh=H/k, sx=(bmp.width-sw)/2, sy=(bmp.height-sh)/2;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    cv.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,W,H);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+    const dir=await h.getDirectoryHandle('wallpapers',{create:true});
+    let top=0; for await (const [name,fh] of dir.entries()){ if(fh.kind==='file'&&/^\d+\.jpe?g$/i.test(name)) top=Math.max(top,parseInt(name,10)); }
+    const next=top+1, num=next+3;                           // файл 1.jpg = обои #4
+    const fh=await dir.getFileHandle(next+'.jpg',{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
+    showWallPreview(blob);
+    await scanWalls();
+    say(`Добавлено: обои #${num}. Нажми «Сохранить» внизу, чтобы они пошли в OBS.`,`Added: wallpaper #${num}. Press Save at the bottom to send it to OBS.`,'ok');
+  }catch(e){ say(...failText(e),'err'); }
+}
+(function(){
+  const wd=$('dropWall'), wf=$('fileWall'); if(!wd||!wf) return;
+  wd.addEventListener('click',()=>wf.click());
+  wd.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') { e.preventDefault(); wf.click(); } });
+  wf.addEventListener('change',()=>{ if(wf.files[0]) wallSave(wf.files[0]); });
+  ['dragenter','dragover'].forEach(ev=>wd.addEventListener(ev,e=>{ e.preventDefault(); wd.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>wd.addEventListener(ev,e=>{ e.preventDefault(); wd.classList.remove('over'); }));
+  wd.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) wallSave(f); });
+/* ---- скриншоты сетки: до двух скринов, у каждого своя рамка → одна склеенная grid.jpg ---- */
+(function(){
+  const dz=$('dropGr'), fi=$('fileGr'), box=$('cropBox'), wrap=$('cwrap'), img=$('cropImg'), fr=$('cframe'), info=$('cropInfo'), tabs=$('cropTabs'), clr=$('cropClear');
+  if(!dz||!fi||!box) return;
+  const MAX=2, W=1080;
+  const DEFS=[{x:0,y:0.07,w:1,h:0.79},{x:0,y:0.085,w:1,h:0.78}];   // второй скрин: верх чуть ниже, чтобы не дублировать строку
+  let items=[], cur=0, drag=null;
+  fi.multiple=true;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const outH=it=>Math.max(1,Math.round(it.crop.h*it.nh/(it.crop.w*it.nw)*W));
+  function paint(){
+    const it=items[cur]; if(!it) return;
+    fr.style.left=(it.crop.x*100)+'%'; fr.style.top=(it.crop.y*100)+'%';
+    fr.style.width=(it.crop.w*100)+'%'; fr.style.height=(it.crop.h*100)+'%';
+    const total=items.reduce((sum,x)=>sum+outH(x),0);
+    info.textContent='Итоговый файл: '+W+' × '+total+' px'+(items.length>1?' — два скрина склеены сверху вниз':'');
+  }
+  function renderTabs(){
+    tabs.innerHTML='';
+    items.forEach((it,i)=>{
+      const b=document.createElement('button'); b.type='button'; b.className='ctab'+(i===cur?' on':'');
+      b.innerHTML=span(i===0?['Верх сетки','Top of grid']:['Продолжение сетки','Continuation']);
+      b.addEventListener('click',()=>{ cur=i; renderTabs(); showCur(); });
+      tabs.appendChild(b);
+    });
+  }
+  function showCur(){
+    const it=items[cur]; if(!it) return;
+    img.onload=paint;
+    if(img.getAttribute('src')!==it.url) img.src=it.url; else paint();
+  }
+  async function setFiles(list){
+    const fs=[...list].filter(f=>f.type.startsWith('image/'));
+    if(!fs.length) return;
+    for(const f of fs){
+      const bmp=await createImageBitmap(f);
+      const entry={file:f,url:URL.createObjectURL(f),nw:bmp.width,nh:bmp.height};
+      bmp.close();
+      // первый скрин — «Верх сетки», второй — «Продолжение сетки»; новый скрин добавляется, старый не стирается
+      if(items.length<MAX){ items.push({...entry,crop:{...DEFS[items.length]}}); cur=items.length-1; }
+      else { URL.revokeObjectURL(items[cur].url); items[cur]={...entry,crop:{...DEFS[cur]}}; }
+    }
+    box.hidden=false; renderTabs(); img.removeAttribute('src'); showCur();
+    $('instaMsg').innerHTML=span(items.length>1
+      ?['Оба скрина на месте. Проверь рамки на вкладках «Верх сетки» и «Продолжение сетки», потом «Готово».','Both screenshots are in. Check the frames on “Top of grid” and “Continuation”, then press “Done”.']
+      :['Скрин на месте. Проверь рамку и нажми «Готово». Второй скрин добавь следом — он встанет в «Продолжение сетки».','Screenshot in place. Check the frame and press “Done”. Drop the second one next — it goes to “Continuation”.']);
+  }
+  fr.addEventListener('pointerdown',e=>{
+    const it=items[cur]; if(!it) return;
+    drag={m:e.target.dataset.h||'move', sx:e.clientX, sy:e.clientY, o:{...it.crop}};
+    fr.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  fr.addEventListener('pointermove',e=>{
+    const it=items[cur]; if(!drag||!it) return;
+    const r=wrap.getBoundingClientRect(), dx=(e.clientX-drag.sx)/r.width, dy=(e.clientY-drag.sy)/r.height, o=drag.o;
+    let c;
+    if(drag.m==='move') c={x:clamp(o.x+dx,0,1-o.w), y:clamp(o.y+dy,0,1-o.h), w:o.w, h:o.h};
+    else if(drag.m==='br') c={x:o.x, y:o.y, w:clamp(o.w+dx,0.1,1-o.x), h:clamp(o.h+dy,0.1,1-o.y)};
+    else { const nx=clamp(o.x+dx,0,o.x+o.w-0.1), ny=clamp(o.y+dy,0,o.y+o.h-0.1); c={x:nx, y:ny, w:o.x+o.w-nx, h:o.y+o.h-ny}; }
+    it.crop=c; paint();
+  });
+  const end=()=>{ drag=null; };
+  fr.addEventListener('pointerup',end); fr.addEventListener('pointercancel',end);
+
+  dz.addEventListener('click',()=>fi.click());
+  fi.addEventListener('change',()=>{ const files=[...fi.files]; fi.value=''; setFiles(files); });
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop',e=>setFiles(e.dataTransfer.files));
+  $('cropReset').addEventListener('click',()=>{ const it=items[cur]; if(it){ it.crop={...DEFS[cur]}; paint(); } });
+  clr.addEventListener('click',()=>{
+    items.forEach(it=>URL.revokeObjectURL(it.url)); items=[]; cur=0;
+    tabs.innerHTML=''; box.hidden=true; img.removeAttribute('src'); fi.value='';
+  });
+  $('cropSave').addEventListener('click',saveGrid);
+
+  async function saveGrid(){
+    const msg=(ru,en)=>{ $('instaMsg').innerHTML=span([ru,en]); };
+    if(!items.length) return;
+    if(!window.showDirectoryPicker){ msg('Нужен Chrome или Edge: страница сохраняет файлы прямо в папку.','Needs Chrome or Edge: the page saves files straight into the folder.'); return; }
+    const h=await getH();
+    if(!h){ msg('Сначала выбери папку «stream-overlay-data» — нажми «Сохранить» внизу.','First choose the “stream-overlay-data” folder — press Save at the bottom.'); return; }
+    try{
+      if(!(await permGate(h,$('instaMsg'),msg,()=>saveGrid()))) return;
+      const parts=[]; let TOTAL=0;
+      for(const it of items){
+        const bmp=await createImageBitmap(it.file), c=it.crop;
+        const p={bmp, sx:Math.round(c.x*bmp.width), sy:Math.round(c.y*bmp.height), sw:Math.round(c.w*bmp.width), sh:Math.round(c.h*bmp.height)};
+        p.ph=Math.max(1,Math.round(p.sh*W/p.sw)); TOTAL+=p.ph; parts.push(p);
+      }
+      const cv=document.createElement('canvas'); cv.width=W; cv.height=TOTAL;
+      const cx=cv.getContext('2d'); let y=0;
+      for(const p of parts){ cx.drawImage(p.bmp,p.sx,p.sy,p.sw,p.sh,0,y,W,p.ph); y+=p.ph; p.bmp.close(); }
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+      const dir=await h.getDirectoryHandle('instagram',{create:true});
+      const fh=await dir.getFileHandle('grid.jpg',{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
+      const f=document.querySelector('[data-key="instaGrid"]');
+      if(f){ f.value='grid.jpg'; f.dispatchEvent(new Event('input',{bubbles:true})); }
+      msg('Готово: скриншоты сохранены в «stream-overlay-data/instagram/grid.jpg». Остальные настройки запишутся кнопкой «Сохранить» внизу, когда всё готово.',
+          'Done: the screenshots are saved to “stream-overlay-data/instagram/grid.jpg”. The other settings are written by the “Save” button at the bottom, once everything is ready.');
+      sched();
+    }catch(e){ msg(...failText(e)); }
+  }
+})();
+
+/* ---- подсказка: панель справа со скриншотами порядка действий ---- */
+(function(){
+  const btn=$('gridHint'), pn=$('hintPanel'), sc=$('hintScrim'), cl=$('hintClose');
+  if(!btn||!pn) return;
+  document.body.appendChild(sc); document.body.appendChild(pn);   // вне колонки превью: иначе fixed считается от неё
+  const open=on=>{ pn.classList.toggle('open',on); sc.classList.toggle('open',on); pn.setAttribute('aria-hidden',String(!on)); };
+  btn.addEventListener('click',()=>open(true));
+  cl.addEventListener('click',()=>open(false));
+  sc.addEventListener('click',()=>open(false));
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') open(false); });
+})();
+})();
+
+
+
+
+/* ---- город: одно поле — название (через поиск) или координаты из Google Maps ---- */
+let cityT=0;
+function setHidden(k,v){ const el=document.querySelector('[data-key="'+k+'"]'); if(el) el.value=v; }
+function cityLookup(){
+  const q=(document.querySelector('[data-key="cityQuery"]').value||'').trim();
+  const say=en=>{ $('cityMsg').textContent=en; };
+  if(!q){ say(''); return; }
+  const c=q.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if(c){
+    const la=+c[1], lo=+c[2];
+    if(Math.abs(la)>90||Math.abs(lo)>180){ say('These coordinates are out of range.'); return; }
+    setHidden('cityLat',la); setHidden('cityLon',lo); setHidden('city',la+', '+lo);
+    say('Coordinates: '+la+', '+lo); sched(); return;
+  }
+  say('Searching…');
+  fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q))
+    .then(r=>r.json()).then(d=>{
+      const r=d.results&&d.results[0];
+      if(!r){ say('City not found. Check the spelling or paste coordinates.'); return; }
+      setHidden('cityLat',r.latitude); setHidden('cityLon',r.longitude); setHidden('city',r.name);
+      say(`Found: ${r.name}, ${r.country} · ${r.latitude}, ${r.longitude}`); sched();
+    })
+    .catch(()=>say('Could not reach the city search (no internet). Paste coordinates instead.'));
+}
+(function(){ const el=document.querySelector('[data-key="cityQuery"]'); if(el) el.addEventListener('input',()=>{ clearTimeout(cityT); cityT=setTimeout(cityLookup,700); }); })();
+
+/* demo wiring */
+if($('dP')) $('dP').addEventListener('load',()=>setTimeout(demoRun,1500));
+if($('dStage')) new ResizeObserver(demoFit).observe($('dStage'));
+/* ---- Instagram: картинка перетаскивается в поле — страница сама подгоняет размер и кладёт файл в «stream-overlay-data/instagram» ---- */
+async function instaSave(file,what){
+  const msg=(ru,en)=>{ $('instaMsg').innerHTML=span([ru,en]); };
+  if(!window.showDirectoryPicker){ msg('Нужен Chrome или Edge: страница сохраняет файлы прямо в папку.','Needs Chrome or Edge: the page saves files straight into the folder.'); return; }
+  const h=await getH();
+  if(!h){ msg('Сначала выбери папку «stream-overlay-data» — нажми «Сохранить» внизу.','First choose the “stream-overlay-data” folder — press Save at the bottom.'); return; }
+  try{
+    if(!(await permGate(h,$('instaMsg'),msg,()=>instaSave(file,what)))) return;
+    const bmp=await createImageBitmap(file);
+    const av=what==='avatar';
+    const W=av?512:1080, S0=av?Math.min(bmp.width,bmp.height):bmp.width;
+    const sx=av?(bmp.width-S0)/2:0, sy=av?(bmp.height-S0)/2:0;
+    const H=av?W:Math.round(bmp.height*W/bmp.width);
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const cx=cv.getContext('2d'); cx.fillStyle='#000'; cx.fillRect(0,0,W,H);
+    cx.drawImage(bmp,sx,sy,av?S0:bmp.width,av?S0:bmp.height,0,0,W,H);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+    const dir=await h.getDirectoryHandle('instagram',{create:true});
+    const name=av?'avatar.jpg':'grid.jpg';
+    const fh=await dir.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close();
+    const f=document.querySelector('[data-key="'+(av?'instaAvatar':'instaGrid')+'"]');
+    if(f){ f.value=name; f.dispatchEvent(new Event('input',{bubbles:true})); }
+    msg('Готово: сохранено в «stream-overlay-data/instagram/'+name+'». Нажми «Сохранить» внизу, чтобы витрина пошла в OBS.','Done: saved to “stream-overlay-data/instagram/'+name+'”. Press Save at the bottom so the showcase goes to OBS.');
+    sched();
+  }catch(e){ msg(...failText(e)); }
+}
+const wireDrop=(drop,inp,what)=>{
+  const d=$(drop), i=$(inp);
+  d.addEventListener('click',()=>i.click());
+  i.addEventListener('change',()=>{ if(i.files[0]) instaSave(i.files[0],what); });
+  ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{ e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{ e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) instaSave(f,what); });
+};
+wireDrop('dropAv','fileAv','avatar');
+refreshFolder();
+window.OVSettings={span,idb,getH,ST,DB};   // для блока «Обновления» (updates.js)
+// строки, которые появляются только при включённой опции (например, стиль режима ожидания)
+function syncWhen(){ document.querySelectorAll('[data-when]').forEach(w=>{ const i=document.querySelector(`[data-key="${w.dataset.when}"]`); const on=!!(i&&valOf(i)); if(on&&w.style.display==='none'){ w.style.display=''; w.classList.remove('wshow'); void w.offsetWidth; w.classList.add('wshow'); } else if(!on) w.style.display='none'; }); }
+document.addEventListener('change',syncWhen); setTimeout(syncWhen,400);
+function syncWhenIs(){ document.querySelectorAll('[data-whenis]').forEach(w=>{ const i=document.querySelector(`[data-key="${w.dataset.whenkey}"]`); const on=!!i&&valOf(i)===w.dataset.whenis; w.style.display=on?'':'none'; }); }
+document.addEventListener('change',syncWhenIs); setTimeout(syncWhenIs,400);
+})();
+</script>
+<script>
+
+(()=>{
+const $=id=>document.getElementById(id);
+function set(i,state,text){ $('d'+i).className='dot '+state; $('r'+i).textContent=text; }
+function loadCfg(){ return new Promise(res=>{ const s=document.createElement('script'); s.src='Мои%20файлы/config.js'; s.onload=()=>res(window.PHONE_CONFIG||{}); s.onerror=()=>res({}); document.head.appendChild(s); }); }
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(T('таймаут','timeout'))),ms))]); }
+function wsTest(url){ return new Promise(res=>{ try{ const w=new WebSocket(url); const t=setTimeout(()=>{ try{w.close();}catch(_){} res(false); },2500); w.onopen=()=>{ clearTimeout(t); w.close(); res(true); }; w.onerror=()=>{ clearTimeout(t); res(false); }; }catch(e){ res(false); } }); }
+
+$('go').addEventListener('click', async()=>{
+  const out=$('out'); out.style.display='block';
+  const cfg=await loadCfg();
+  const addr=(typeof cfg.musicAddress==='string'&&cfg.musicAddress.trim())?cfg.musicAddress.trim():'http://127.0.0.1:5000/now-playing';
+  const sb=(typeof cfg.streamerBotAddress==='string'&&cfg.streamerBotAddress.trim())?cfg.streamerBotAddress.trim():'ws://127.0.0.1:8080/';
+
+  // 0. origin
+  const file=location.protocol==='file:';
+  set(0,'ok', file?T('С диска (файл). Это нормально для локальной версии.','From disk (file). This is normal for the local version.'):T('С сайта. Это тоже нормально.','From a website. This is also normal.'));
+
+  // 1. reachable at all (no-cors: works even if the bridge forbids reading)
+  let reach=false;
+  try{ await withTimeout(fetch(addr,{mode:'no-cors',cache:'no-store'}),2500); reach=true; }catch(e){ reach=false; }
+  set(1, reach?'ok':'bad', reach?T('Мост отвечает по адресу ','The bridge responds at ')+addr:T('Мост не отвечает по адресу ','The bridge does not respond at ')+addr+T('. Запусти SMTC Bridge или проверь адрес и порт.','. Start SMTC Bridge or check the address and port.'));
+
+  // 2. readable by the widget (needs CORS header)
+  let data=null, readErr='';
+  if(reach){
+    try{ const r=await withTimeout(fetch(addr,{cache:'no-store'}),2500); data=await r.json(); }
+    catch(e){ readErr=e.message||String(e); }
+  }
+  if(!reach){ set(2,'bad',T('Не проверено: мост не отвечает.','Not checked: the bridge does not respond.')); }
+  else if(data){ set(2,'ok',T('Чёлка может читать данные моста.','Notch can read the bridge data.')); }
+  else { set(2,'bad',T('Мост работает, но не разрешает читать его со страницы (нет CORS). Чёлка не получит музыку. Нужна версия моста с поддержкой CORS или другой мост. (','The bridge works, but does not allow reading it from a page (no CORS). Notch will not get music. You need a bridge version with CORS support or another bridge. (')+readErr+')'); }
+
+  // 3. playing right now: the bridge answers either with a flat track or with a list of "sessions"
+  let title='', artist='', src='', playing=null, sessCount=0;
+  if(data){
+    const sess=Array.isArray(data.sessions)?data.sessions:null;
+    if(sess){
+      sessCount=sess.length;
+      const cur=sess.find(x=>x.source_app_id===data.current_session_id)||sess[0];
+      if(cur){
+        const mp=cur.media_properties||{};
+        title=mp.title||mp.Title||''; artist=mp.artist||mp.Artist||'';
+        src=cur.source_app_id||'';
+        playing=cur.playback_info ? (cur.playback_info.PlaybackStatus===4) : null;
+      }
+    } else {
+      title=data.title||data.Title||''; artist=data.artist||data.Artist||''; playing=data.playing===undefined?null:!!data.playing;
+    }
+  }
+  if(!data) set(3,'bad',T('Не проверено.','Not checked.'));
+  else if(!sessCount && !title) set(3,'warn',T('Мост работает, но ни один проигрыватель не передал данные. Запусти трек в приложении (например Spotify) и нажми «Проверить» ещё раз.','The bridge works, but no player has passed data. Start a track in an app (e.g. Spotify) and press “Check” again.'));
+  else if(title) set(3,'ok',T('Сейчас: ','Now: ')+title+(artist?' — '+artist:'')+(src?' ('+src+')':'')+(playing===false?T(', пауза',', paused'):''));
+  else set(3,'warn',T('Windows видит проигрыватель ','Windows sees the player ')+(src||'')+T(', но название трека он не передаёт. Чёлка не покажет трек. Попробуй другой источник, например Spotify.',', but it does not pass the track title. Notch will not show the track. Try another source, e.g. Spotify.'));
+
+  // 4. Streamer.bot
+  const sbOk=await wsTest(sb);
+  set(4, sbOk?'ok':'bad', sbOk?T('Streamer.bot отвечает по адресу ','Streamer.bot responds at ')+sb+'.':T('Streamer.bot не отвечает по адресу ','Streamer.bot does not respond at ')+sb+T('. Проверь, что он запущен и WebSocket-сервер включён (порт 8080).','. Check that it is running and the WebSocket server is enabled (port 8080).'));
+
+  // raw answer of the bridge, so we can see the real field names
+  if(data){
+    const raw=JSON.stringify(data,null,2);
+    const pre=document.createElement('pre'); pre.style.cssText='margin:14px 0 0;white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9ad;background:rgba(0,0,0,.35);padding:12px;border-radius:12px';
+    pre.textContent=T('Ответ моста (пришли этот текст):\n','Bridge response (send this text):\n')+raw;
+    window.__raw=pre;
+  }
+
+  // summary
+  let msg='';
+  if(!reach) msg=T('<b>Мост с музыкой не отвечает.</b> Запусти SMTC Bridge и проверь адрес в настройках. Без этого музыки не будет.','<b>The music bridge does not respond.</b> Start SMTC Bridge and check the address in the settings. Without it there will be no music.');
+  else if(!data) msg=T('<b>Мост работает, но не отдаёт данные чёлке.</b> Это ограничение CORS: мост не разрешает читать себя со страницы. Пришли этот текст разработчику моста или скажи, какая у тебя версия. Так чёлка не сможет показывать музыку, пока мост не даст разрешение.','<b>The bridge works, but does not serve data to Notch.</b> This is a CORS restriction: the bridge does not allow reading it from a web page. Send this text to the bridge developer or tell them your version. Notch cannot show music until the bridge allows it.');
+  else if(!title) msg=T('<b>Мост работает, но названия трека нет.</b> Значит, проигрыватель не передаёт его Windows. Для чёлки нужен источник, который передаёт название (например Spotify). Пришли этот текст разработчику.','<b>The bridge works, but there is no track title.</b> The player does not pass it to Windows. Notch needs a source that passes the title (e.g. Spotify). Send this text to the developer.');
+  else msg=T('<b>Мост и музыка в порядке.</b> Если чёлка всё равно не реагирует, пришли скриншот OBS и текст этой страницы.','<b>Bridge and music are OK.</b> If Notch still does not react, send a screenshot of OBS and the text of this page.');
+  if(!sbOk) msg+=T('<br><br>Streamer.bot не отвечает: уведомления от Twitch приходить не будут.','<br><br>Streamer.bot does not respond: Twitch alerts will not arrive.');
+  out.innerHTML=msg;
+  if(window.__raw) out.appendChild(window.__raw);
+});
+})();
+
+</script>
+<script src="updates.js"></script>
+</body>
+</html>
